@@ -26,6 +26,19 @@ class MetallDashboard(models.AbstractModel):
     def _metall_local_date(self, dt, tz):
         return pytz.utc.localize(dt).astimezone(tz).date()
 
+    def _metall_is_delivered(self, so):
+        pickings = so.picking_ids.filtered(lambda p: p.state != 'cancel')
+        return bool(pickings) and all(p.state == 'done' for p in pickings)
+
+    def _metall_order_margin(self, so, company):
+        """Yetkazilgan buyurtma — fakt foyda (FIFO tannarx, stanok, logistika); hali yetkazilmagan —
+        ishlab chiqarishda kalkulyatsiya rejasi, savdoda buyurtmadagi kutilgan marja."""
+        if so.fact_updated and self._metall_is_delivered(so):
+            return so.fact_margin
+        if so.metall_order_type == 'production' and so.plan_total:
+            return so.plan_margin
+        return so.currency_id._convert(so.margin, company.currency_id, company, so.date_order)
+
     @api.model
     def get_data(self, date_from=None, date_to=None):
         today = fields.Date.context_today(self)
@@ -59,10 +72,7 @@ class MetallDashboard(models.AbstractModel):
             amount = so.currency_id._convert(so.amount_untaxed, company.currency_id, company, so.date_order)
             direction = so.metall_order_type or 'wholesale'
             rev[direction] += amount
-            if so.fact_updated and (so.fact_total or so.fact_goods):
-                margin[direction] += so.fact_margin
-            else:
-                margin[direction] += so.currency_id._convert(so.margin, company.currency_id, company, so.date_order)
+            margin[direction] += self._metall_order_margin(so, company)
             trend[direction][bucket(self._metall_local_date(so.date_order, tz))] += amount
             partners[so.partner_id.commercial_partner_id] += amount
 
@@ -153,7 +163,8 @@ class MetallDashboard(models.AbstractModel):
         pipeline['mo_progress'] = len(mos.filtered(lambda m: m.state in ('confirmed', 'progress', 'to_close')))
         pipeline['mo_done'] = len(mos.filtered(
             lambda m: m.state == 'done' and m.date_finished and start <= m.date_finished < end))
-        prod_done = orders.filtered(lambda o: o.metall_order_type == 'production' and o.fact_updated)
+        prod_done = orders.filtered(lambda o: o.metall_order_type == 'production' and o.fact_updated
+                                    and self._metall_is_delivered(o))
         plan_fact = {
             'plan_margin': sum(prod_done.mapped('plan_margin')),
             'fact_margin': sum(prod_done.mapped('fact_margin')),

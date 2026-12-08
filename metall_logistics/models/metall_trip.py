@@ -128,7 +128,10 @@ class MetallTrip(models.Model):
         for line in self.line_ids:
             direction = line.sale_order_id.metall_order_type or 'wholesale'
             shares[direction] = shares.get(direction, 0.0) + (line.weight_kg / self.weight_kg if self.weight_kg else 1.0 / len(self.line_ids))
-        for direction, share in shares.items():
+        items = list(shares.items())
+        allocated = {}
+        for idx, (direction, share) in enumerate(items):
+            last = idx == len(items) - 1
             for category, amount, extra in (
                 ('fuel', self.fuel_cost, {'liters': self.fuel_liters * share, 'price_unit': self.fuel_price,
                                           'fuel_object': 'transport', 'fuel_type': self.fuel_type}),
@@ -137,6 +140,9 @@ class MetallTrip(models.Model):
             ):
                 if not amount:
                     continue
+                # oxirgi yo'nalish qoldiqni oladi — yig'indi qatnov xarajatiga so'mma-so'm teng
+                part = (amount - allocated.get(category, 0.0)) if last else                     self.company_id.currency_id.round(amount * share)
+                allocated[category] = allocated.get(category, 0.0) + part
                 vals = dict({
                     'date': self.date,
                     'name': self.env._("Qatnov %s", self.name),
@@ -147,7 +153,7 @@ class MetallTrip(models.Model):
                     'company_id': self.company_id.id,
                 }, **extra)
                 exp = Expense.create(vals)
-                exp.amount = self.company_id.currency_id.round(amount * share)
+                exp.amount = part
 
 
 class MetallTripLine(models.Model):
