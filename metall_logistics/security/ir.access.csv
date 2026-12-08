@@ -1,0 +1,12 @@
+id,name,model_id,group_id/id,operation,domain
+access_metall_trip_user,metall.trip user,metall.trip,base.group_user,r,
+access_metall_trip_stock,metall.trip stock,metall.trip,stock.group_stock_user,crud,
+access_metall_trip_fleet,metall.trip fleet,metall.trip,fleet.fleet_group_user,crud,
+access_metall_trip_line_user,metall.trip.line user,metall.trip.line,base.group_user,r,
+access_metall_trip_line_stock,metall.trip.line stock,metall.trip.line,stock.group_stock_user,crud,
+access_metall_trip_line_fleet,metall.trip.line fleet,metall.trip.line,fleet.fleet_group_user,crud,
+access_metall_expense_user,metall.expense user,metall.expense,base.group_user,r,
+access_metall_expense_stock,metall.expense stock,metall.expense,stock.group_stock_user,crud,
+access_metall_expense_acc,metall.expense account,metall.expense,account.group_account_invoice,crud,
+metall_trip_comp_rule,metall.trip multi-company,metall.trip,,crud,"[('company_id', 'in', company_ids)]"
+metall_expense_comp_rule,metall.expense multi-company,metall.expense,,crud,"[('company_id', 'in', company_ids)]"

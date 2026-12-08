@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="metall_expense_list" model="ir.ui.view">
+        <field name="name">metall.expense.list</field>
+        <field name="model">metall.expense</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="date"/>
+                <field name="category"/>
+                <field name="direction"/>
+                <field name="name"/>
+                <field name="fuel_object" optional="show" invisible="category != 'fuel'"/>
+                <field name="fuel_type" optional="hide" invisible="category != 'fuel'"/>
+                <field name="vehicle_id" optional="show"/>
+                <field name="workcenter_id" optional="hide"/>
+                <field name="liters" sum="l" optional="show" invisible="category != 'fuel'"/>
+                <field name="price_unit" optional="show" invisible="category != 'fuel'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" column_invisible="1"/>
+                <field name="amount" sum="Jami"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="trip_id" optional="hide" readonly="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="metall_expense_pivot" model="ir.ui.view">
+        <field name="name">metall.expense.pivot</field>
+        <field name="model">metall.expense</field>
+        <field name="arch" type="xml">
+            <pivot string="Xarajatlar yo'nalishlar bo'yicha">
+                <field name="direction" type="row"/>
+                <field name="category" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="metall_expense_graph" model="ir.ui.view">
+        <field name="name">metall.expense.graph</field>
+        <field name="model">metall.expense</field>
+        <field name="arch" type="xml">
+            <graph string="Xarajatlar" type="bar" stacked="1">
+                <field name="direction"/>
+                <field name="category"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="metall_expense_search" model="ir.ui.view">
+        <field name="name">metall.expense.search</field>
+        <field name="model">metall.expense</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="workcenter_id"/>
+                <filter string="Yoqilg'i (AYoQSh)" name="fuel" domain="[('category', '=', 'fuel')]"/>
+                <filter string="Sana" name="date" date="date"/>
+                <group>
+                    <filter string="Yo'nalish" name="group_direction" context="{'group_by': 'direction'}"/>
+                    <filter string="Modda" name="group_category" context="{'group_by': 'category'}"/>
+                    <filter string="Yoqilg'i iste'molchisi" name="group_fuel_object" context="{'group_by': 'fuel_object'}"/>
+                    <filter string="Oy" name="group_month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_metall_expense" model="ir.actions.act_window">
+        <field name="name">Xarajatlar (yo'nalishlar bo'yicha)</field>
+        <field name="res_model">metall.expense</field>
+        <field name="view_mode">pivot,graph,list</field>
+    </record>
+    <record id="action_metall_fuel" model="ir.actions.act_window">
+        <field name="name">Yoqilg'i (AYoQSh)</field>
+        <field name="res_model">metall.expense</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="domain">[('category', '=', 'fuel')]</field>
+        <field name="context">{'default_category': 'fuel', 'search_default_group_fuel_object': 1}</field>
+    </record>
+</odoo>

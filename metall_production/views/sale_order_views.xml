@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="metall_order_spec_form" model="ir.ui.view">
+        <field name="name">metall.order.spec.form</field>
+        <field name="model">metall.order.spec</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h2><field name="name" placeholder="Masalan: Kronshteyn K-120"/></h2>
+                    </div>
+                    <group>
+                        <group string="Buyum">
+                            <field name="drawing_ref"/>
+                            <field name="qty"/>
+                            <field name="product_id" invisible="not product_id"/>
+                            <field name="bom_id" invisible="not bom_id"/>
+                        </group>
+                        <group string="Material">
+                            <field name="material_id"/>
+                            <field name="net_kg_unit"/>
+                            <field name="waste_pct"/>
+                            <field name="gross_kg_unit"/>
+                            <field name="gross_kg_total"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="material_price_kg"/>
+                        </group>
+                    </group>
+                    <separator string="Texnologik bosqichlar (stanoklar)"/>
+                    <field name="operation_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="workcenter_id"/>
+                            <field name="name"/>
+                            <field name="minutes_unit"/>
+                            <field name="setup_minutes"/>
+                            <field name="minutes_total" sum="daq"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="rate_machine" optional="hide"/>
+                            <field name="rate_labour" optional="hide"/>
+                            <field name="cost_machine" sum="Jami"/>
+                            <field name="cost_labour" sum="Jami"/>
+                        </list>
+                    </field>
+                    <group>
+                        <group string="Kalkulyatsiya">
+                            <field name="material_cost"/>
+                            <field name="machine_cost"/>
+                            <field name="labour_cost"/>
+                            <field name="other_cost_unit"/>
+                            <field name="other_cost"/>
+                            <field name="logistics_cost"/>
+                            <field name="overhead_cost"/>
+                            <field name="total_cost" class="fw-bold"/>
+                        </group>
+                        <group string="Narx va marja">
+                            <field name="unit_cost"/>
+                            <field name="price_suggested"/>
+                            <field name="price_unit" class="fw-bold"/>
+                            <field name="revenue"/>
+                            <field name="margin"/>
+                            <field name="margin_pct"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="sale_order_form_metall" model="ir.ui.view">
+        <field name="name">sale.order.form.metall</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_metall_calculate" type="object" string="Kalkulyatsiya qilish" icon="fa-calculator"
+                        class="btn-primary"
+                        invisible="metall_order_type != 'production' or state not in ('draft', 'sent') or metall_agreement_state != 'none'"/>
+                <button name="action_metall_calculate" type="object" string="Qayta hisoblash" icon="fa-calculator"
+                        invisible="metall_order_type != 'production' or state not in ('draft', 'sent') or metall_agreement_state == 'none'"/>
+                <button name="action_metall_agree" type="object" string="Mijoz bilan kelishildi" icon="fa-handshake-o"
+                        class="btn-success"
+                        invisible="metall_order_type != 'production' or metall_agreement_state != 'calc'"
+                        confirm="Buyurtma narxi va spetsifikatsiyasi mijoz bilan kelishilganini tasdiqlaysizmi?"/>
+                <button name="action_metall_reset_agreement" type="object" string="Kelishuvni bekor qilish"
+                        invisible="metall_order_type != 'production' or metall_agreement_state != 'agreed' or state not in ('draft', 'sent')"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_metall_open_events" type="object" class="oe_stat_button" icon="fa-cogs"
+                        invisible="metall_order_type != 'production' or state != 'sale'">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="fact_machine_hours" widget="float_time" nolabel="1"/></span>
+                        <span class="o_stat_text">Stanok vaqti</span>
+                    </div>
+                </button>
+                <button name="action_metall_open_waste" type="object" class="oe_stat_button" icon="fa-recycle"
+                        invisible="metall_order_type != 'production' or state != 'sale'">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="fact_waste_kg" nolabel="1"/> kg</span>
+                        <span class="o_stat_text">Chiqindi</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <div class="mb-2" invisible="metall_order_type != 'production'">
+                    <field name="metall_agreement_state" widget="badge" readonly="1"
+                           decoration-success="metall_agreement_state == 'agreed'"
+                           decoration-info="metall_agreement_state == 'calc'"
+                           decoration-muted="metall_agreement_state == 'none'"/>
+                    <span class="text-muted small ms-2" invisible="metall_agreement_state != 'agreed'">
+                        <field name="metall_agreed_date" readonly="1"/> · <field name="metall_agreed_by" readonly="1"/>
+                    </span>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="metall_order_type" readonly="state not in ('draft', 'sent')"/>
+            </xpath>
+            <xpath expr="//page[@name='order_lines']" position="before">
+                <page name="metall_spec" string="Spetsifikatsiya va kalkulyatsiya"
+                      invisible="metall_order_type != 'production'">
+                    <group>
+                        <group>
+                            <field name="metall_overhead_pct" readonly="state not in ('draft', 'sent')"/>
+                            <field name="metall_margin_target_pct" readonly="state not in ('draft', 'sent')"/>
+                        </group>
+                        <group>
+                            <field name="metall_plan_logistics" readonly="state not in ('draft', 'sent')"/>
+                        </group>
+                    </group>
+                    <field name="metall_spec_ids" readonly="state not in ('draft', 'sent')">
+                        <list>
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="drawing_ref" optional="show"/>
+                            <field name="qty"/>
+                            <field name="material_id"/>
+                            <field name="net_kg_unit" optional="show"/>
+                            <field name="gross_kg_total" sum="kg"/>
+                            <field name="machine_minutes" sum="daq" optional="show"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="material_cost" sum="Jami" optional="show"/>
+                            <field name="machine_cost" sum="Jami" optional="show"/>
+                            <field name="labour_cost" sum="Jami" optional="show"/>
+                            <field name="total_cost" sum="Jami"/>
+                            <field name="unit_cost"/>
+                            <field name="price_suggested" optional="show"/>
+                            <field name="price_unit"/>
+                            <field name="revenue" sum="Jami"/>
+                            <field name="margin_pct"/>
+                        </list>
+                    </field>
+                    <group class="oe_subtotal_footer" invisible="not metall_spec_ids">
+                        <field name="plan_total" string="Rejali tannarx"/>
+                        <field name="plan_revenue" string="Tushum (QQSsiz)"/>
+                        <field name="plan_margin" string="Rejali foyda"/>
+                        <field name="plan_margin_pct" string="Rejali marja, %"/>
+                    </group>
+                </page>
+                <page name="metall_drawings" string="Chizmalar va fayllar" invisible="metall_order_type != 'production'">
+                    <field name="metall_drawing_ids" widget="many2many_binary" string="Chizmalar, bichish fayllari (DXF, PDF, NC)"/>
+                </page>
+            </xpath>
+            <xpath expr="//page[@name='other_information']" position="before">
+                <page name="metall_planfact" string="Reja / fakt" invisible="state != 'sale'">
+                    <div class="d-flex align-items-center mb-2">
+                        <button name="action_metall_compute_fact" type="object" string="Faktni yangilash"
+                                icon="fa-refresh" class="btn-secondary"/>
+                        <span class="text-muted small ms-3">Yangilangan: <field name="fact_updated" readonly="1"/></span>
+                    </div>
+                    <field name="metall_planfact_html" nolabel="1"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_list_metall" model="ir.ui.view">
+        <field name="name">sale.order.list.metall</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="metall_order_type" optional="show"/>
+            </field>
+        </field>
+    </record>
+    <record id="sale_order_quotation_list_metall" model="ir.ui.view">
+        <field name="name">sale.order.quotation.list.metall</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="metall_order_type" optional="show"/>
+                <field name="metall_agreement_state" optional="show" widget="badge"
+                       decoration-success="metall_agreement_state == 'agreed'"
+                       decoration-info="metall_agreement_state == 'calc'"
+                       invisible="metall_order_type != 'production'"/>
+            </field>
+        </field>
+    </record>
+    <record id="sale_order_search_metall" model="ir.ui.view">
+        <field name="name">sale.order.search.metall</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter string="Ulgurji" name="metall_wholesale" domain="[('metall_order_type', '=', 'wholesale')]"/>
+                <filter string="Chakana" name="metall_retail" domain="[('metall_order_type', '=', 'retail')]"/>
+                <filter string="Ishlab chiqarish" name="metall_production" domain="[('metall_order_type', '=', 'production')]"/>
+                <filter string="Yo'nalish" name="group_metall_type" context="{'group_by': 'metall_order_type'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

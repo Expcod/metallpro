@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_metall_production" name="Ishlab chiqarish" parent="metall_base.menu_metall_root" sequence="20"/>
+    <menuitem id="menu_metall_cut_order" name="Bichish hujjatlari" parent="menu_metall_production"
+              action="action_metall_cut_order" sequence="30"/>
+    <menuitem id="menu_metall_cut_waste" name="Bichish: chiqindi va brak" parent="metall_base.menu_metall_reports"
+              action="action_metall_cut_waste" sequence="40"/>
+    <menuitem id="menu_mrp_metall_cut_order" name="Bichish hujjatlari" parent="mrp.menu_mrp_manufacturing"
+              action="action_metall_cut_order" sequence="15"/>
+</odoo>

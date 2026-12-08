@@ -1,0 +1,12 @@
+id,name,model_id,group_id/id,operation,domain
+access_metall_downtime_reason_user,metall.downtime.reason user,metall.downtime.reason,base.group_user,r,
+access_metall_downtime_reason_manager,metall.downtime.reason manager,metall.downtime.reason,mrp.group_mrp_manager,crud,
+access_metall_machine_event_user,metall.machine.event user,metall.machine.event,base.group_user,r,
+access_metall_machine_event_mrp,metall.machine.event mrp,metall.machine.event,mrp.group_mrp_user,crud,
+access_metall_waste_entry_user,metall.waste.entry user,metall.waste.entry,base.group_user,r,
+access_metall_waste_entry_mrp,metall.waste.entry mrp,metall.waste.entry,mrp.group_mrp_user,crud,
+access_metall_order_spec_user,metall.order.spec user,metall.order.spec,base.group_user,r,
+access_metall_order_spec_sale,metall.order.spec sale,metall.order.spec,sales_team.group_sale_salesman,crud,
+access_metall_order_spec_op_user,metall.order.spec.operation user,metall.order.spec.operation,base.group_user,r,
+access_metall_order_spec_op_sale,metall.order.spec.operation sale,metall.order.spec.operation,sales_team.group_sale_salesman,crud,
+metall_machine_event_comp_rule,metall.machine.event multi-company,metall.machine.event,,crud,"[('company_id', 'in', company_ids)]"

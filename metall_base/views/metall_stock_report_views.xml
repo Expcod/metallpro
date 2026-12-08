@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="metall_stock_report_list" model="ir.ui.view">
+        <field name="name">metall.stock.report.list</field>
+        <field name="model">metall.stock.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-info="not is_own">
+                <field name="warehouse_id" optional="show"/>
+                <field name="location_id"/>
+                <field name="product_id"/>
+                <field name="metall_grade_id" optional="hide"/>
+                <field name="lot_id" optional="show"/>
+                <field name="owner_id" optional="show"/>
+                <field name="is_own" column_invisible="1"/>
+                <field name="qty_kg" sum="kg"/>
+                <field name="qty_t" sum="t"/>
+                <field name="qty_m" sum="m"/>
+                <field name="qty_pcs" sum="dona"/>
+                <field name="qty_m2" sum="m²" optional="show"/>
+                <field name="free_kg" sum="kg" optional="hide"/>
+                <field name="unit_cost" optional="hide"/>
+                <field name="value" sum="Qiymat" groups="stock.group_stock_manager"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="metall_stock_report_pivot" model="ir.ui.view">
+        <field name="name">metall.stock.report.pivot</field>
+        <field name="model">metall.stock.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Ko'p birlikli qoldiqlar" sample="1">
+                <field name="metall_type" type="row"/>
+                <field name="warehouse_id" type="col"/>
+                <field name="qty_t" type="measure"/>
+                <field name="value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="metall_stock_report_graph" model="ir.ui.view">
+        <field name="name">metall.stock.report.graph</field>
+        <field name="model">metall.stock.report</field>
+        <field name="arch" type="xml">
+            <graph string="Qoldiqlar" type="bar" stacked="1">
+                <field name="metall_type"/>
+                <field name="warehouse_id"/>
+                <field name="qty_t" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="metall_stock_report_search" model="ir.ui.view">
+        <field name="name">metall.stock.report.search</field>
+        <field name="model">metall.stock.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="warehouse_id"/>
+                <field name="owner_id"/>
+                <field name="lot_id"/>
+                <field name="metall_grade_id"/>
+                <filter string="Metall prokat" name="metall" domain="[('product_tmpl_id.metall_type', 'not in', [False, 'tayyor', 'lom'])]"/>
+                <filter string="Tayyor buyumlar" name="ready" domain="[('product_tmpl_id.metall_type', '=', 'tayyor')]"/>
+                <filter string="Qoldiqlar (list bo'laklari)" name="remnants" domain="[('lot_id.metall_is_remnant', '=', True)]"/>
+                <separator/>
+                <filter string="O'zimizniki" name="own" domain="[('is_own', '=', True)]"/>
+                <filter string="Mijoz xomashyosi" name="customer_owned" domain="[('is_own', '=', False)]"/>
+                <group>
+                    <filter string="Ombor" name="group_warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter string="Joylashuv" name="group_location" context="{'group_by': 'location_id'}"/>
+                    <filter string="Metall turi" name="group_type" context="{'group_by': 'metall_type'}"/>
+                    <filter string="Kategoriya" name="group_categ" context="{'group_by': 'categ_id'}"/>
+                    <filter string="Mahsulot" name="group_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Mahsulot egasi" name="group_owner" context="{'group_by': 'owner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_metall_stock_report" model="ir.actions.act_window">
+        <field name="name">Qoldiqlar (t · m · dona · m²)</field>
+        <field name="res_model">metall.stock.report</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="context">{'search_default_group_warehouse': 1, 'search_default_metall': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Omborda qoldiq yo'q</p>
+            <p>Qoldiqlar asosiy birlik (kg) dan tonna, metr, dona va m² ga mahsulot koeffitsiyentlari orqali qayta hisoblanadi.</p>
+        </field>
+    </record>
+
+    <record id="action_metall_owner_report" model="ir.actions.act_window">
+        <field name="name">Kimning mahsuloti qayerda</field>
+        <field name="res_model">metall.stock.report</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="domain">[('is_own', '=', False)]</field>
+        <field name="context">{'search_default_group_owner': 1, 'search_default_group_location': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Buyurtmachilarga tegishli xomashyo saqlanmayapti</p>
+            <p>Buyurtmachi xomashyosini qabul qilishda kirim hujjatida «Egasi» maydonini to'ldiring — bunday mahsulot
+               kompaniya balansida baholanmaydi, lekin joylashuvlar bo'yicha kuzatiladi.</p>
+        </field>
+    </record>
+</odoo>

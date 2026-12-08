@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_workcenter_form_metall" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.metall</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_metall_open_events" type="object" class="oe_stat_button" icon="fa-heartbeat">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="metall_utilization" widget="float" digits="[16,1]" nolabel="1"/>%</span>
+                        <span class="o_stat_text">Bandlik (30 kun)</span>
+                    </div>
+                </button>
+            </div>
+            <xpath expr="//notebook" position="inside">
+                <page name="metall" string="Stanok (Metall)">
+                    <group>
+                        <group string="Ulanish">
+                            <field name="metall_machine_type"/>
+                            <field name="metall_machine_model"/>
+                            <field name="metall_power_kw"/>
+                            <field name="metall_external_code" invisible="metall_machine_type not in ('bodor', 'sensor')"/>
+                            <field name="metall_api_token" password="True"
+                                   invisible="metall_machine_type not in ('bodor', 'sensor')"/>
+                            <div colspan="2" invisible="metall_machine_type not in ('bodor', 'sensor')">
+                                <button name="action_metall_generate_token" type="object" string="Yangi API token"
+                                        class="btn-secondary" icon="fa-key"/>
+                                <span class="text-muted small ms-2">Shlyuz: POST /metall/api/v1/machine/events, sarlavha X-Metall-Token</span>
+                            </div>
+                        </group>
+                        <group string="Bir soatlik tannarx tarkibi">
+                            <field name="metall_cost_depreciation"/>
+                            <field name="metall_cost_energy"/>
+                            <label for="metall_cost_fuel"/>
+                            <div class="o_row">
+                                <field name="metall_cost_fuel"/>
+                                <button name="action_metall_update_fuel_rate" type="object" icon="fa-refresh"
+                                        class="btn-link" title="Yoqilg'i jurnalidan yangilash"/>
+                            </div>
+                            <field name="metall_cost_labour"/>
+                            <field name="metall_cost_machine"/>
+                            <field name="costs_hour" string="Jami, so'm/soat" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Joriy holat va oxirgi 30 kun">
+                        <group>
+                            <field name="metall_state" widget="badge"
+                                   decoration-success="metall_state == 'work'" decoration-warning="metall_state == 'idle'"
+                                   decoration-danger="metall_state == 'down'" decoration-muted="metall_state == 'off'"/>
+                            <field name="metall_state_since"/>
+                            <field name="metall_current_production_id"/>
+                        </group>
+                        <group>
+                            <field name="metall_work_hours" widget="float_time"/>
+                            <field name="metall_idle_hours" widget="float_time"/>
+                            <field name="metall_down_hours" widget="float_time"/>
+                            <field name="metall_output_kg"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_workcenter_kanban_metall" model="ir.ui.view">
+        <field name="name">mrp.workcenter.list.metall</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="costs_hour" position="after">
+                <field name="metall_machine_type" optional="show"/>
+                <field name="metall_state" widget="badge" optional="show"
+                       decoration-success="metall_state == 'work'" decoration-warning="metall_state == 'idle'"
+                       decoration-danger="metall_state == 'down'"/>
+                <field name="metall_utilization" string="Bandlik %" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="action_metall_machines" model="ir.actions.act_window">
+        <field name="name">Stanoklar</field>
+        <field name="res_model">mrp.workcenter</field>
+        <field name="view_mode">list,form,kanban</field>
+    </record>
+
+    <record id="metall_downtime_reason_list" model="ir.ui.view">
+        <field name="name">metall.downtime.reason.list</field>
+        <field name="model">metall.downtime.reason</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_metall_downtime_reason" model="ir.actions.act_window">
+        <field name="name">To'xtab turish sabablari</field>
+        <field name="res_model">metall.downtime.reason</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

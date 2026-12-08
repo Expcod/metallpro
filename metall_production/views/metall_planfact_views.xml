@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_planfact_list" model="ir.ui.view">
+        <field name="name">sale.order.planfact.list</field>
+        <field name="model">sale.order</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="fact_margin &lt; 0">
+                <field name="name"/>
+                <field name="date_order" widget="date"/>
+                <field name="partner_id"/>
+                <field name="metall_order_type"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="plan_total" sum="Jami" optional="show"/>
+                <field name="fact_total" sum="Jami"/>
+                <field name="fact_material" sum="Jami" optional="show"/>
+                <field name="fact_goods" sum="Jami" optional="show"/>
+                <field name="fact_machine" sum="Jami" optional="show"/>
+                <field name="fact_labour" sum="Jami" optional="show"/>
+                <field name="fact_logistics" sum="Jami" optional="show"/>
+                <field name="fact_revenue" sum="Jami"/>
+                <field name="plan_margin_pct" optional="show"/>
+                <field name="fact_margin" sum="Jami"/>
+                <field name="fact_margin_pct"/>
+                <field name="fact_delivered_kg" sum="kg" optional="hide"/>
+                <field name="fact_waste_kg" sum="kg" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="sale_order_planfact_pivot" model="ir.ui.view">
+        <field name="name">sale.order.planfact.pivot</field>
+        <field name="model">sale.order</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <pivot string="Yo'nalishlar bo'yicha rentabellik">
+                <field name="metall_order_type" type="row"/>
+                <field name="date_order" interval="month" type="col"/>
+                <field name="fact_revenue" type="measure"/>
+                <field name="fact_total" type="measure"/>
+                <field name="fact_margin" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_metall_planfact" model="ir.actions.act_window">
+        <field name="name">Buyurtmalar: reja / fakt va marja</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="domain">[('state', '=', 'sale')]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('sale_order_planfact_list')}), (0, 0, {'view_mode': 'pivot', 'view_id': ref('sale_order_planfact_pivot')})]"/>
+    </record>
+    <record id="action_metall_production_orders" model="ir.actions.act_window">
+        <field name="name">Ishlab chiqarish buyurtmalari (mijoz)</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('metall_order_type', '=', 'production')]</field>
+        <field name="context">{'default_metall_order_type': 'production'}</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('sale.view_quotation_tree')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Buyurtma asosida ishlab chiqarish</p>
+            <p>Mijoz buyurtmasi → chizmalar → spetsifikatsiya va kalkulyatsiya → «Mijoz bilan kelishilgan» → ishlab chiqarish → reja/fakt.</p>
+        </field>
+    </record>
+
+    <record id="action_metall_operator_terminal" model="ir.actions.client">
+        <field name="name">Operator terminali</field>
+        <field name="tag">metall_operator_terminal</field>
+        <field name="target">fullscreen</field>
+    </record>
+</odoo>

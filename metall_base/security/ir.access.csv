@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_metall_grade_user,metall.grade user,metall.grade,base.group_user,r,
+access_metall_grade_manager,metall.grade manager,metall.grade,stock.group_stock_manager,crud,
+access_metall_stock_report_user,metall.stock.report user,metall.stock.report,stock.group_stock_user,r,
+metall_stock_report_comp_rule,metall.stock.report multi-company,metall.stock.report,,r,"[('company_id', 'in', company_ids)]"

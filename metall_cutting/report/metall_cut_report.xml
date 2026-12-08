@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_metall_cut" model="ir.actions.report">
+        <field name="name">Bichish akti</field>
+        <field name="model">metall.cut.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">metall_cutting.report_metall_cut</field>
+        <field name="print_report_name">'Bichish akti - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_metall_cut_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_metall_cut">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3>Bichish akti № <span t-field="o.name"/></h3>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div><b>Sana:</b> <span t-field="o.date"/></div>
+                                <div t-if="o.sale_order_id"><b>Buyurtma:</b> <span t-field="o.sale_order_id.name"/> — <span t-field="o.partner_id.name"/></div>
+                                <div t-if="o.workcenter_id"><b>Stanok:</b> <span t-field="o.workcenter_id.name"/></div>
+                            </div>
+                            <div class="col-6">
+                                <div><b>Ombor:</b> <span t-field="o.warehouse_id.name"/></div>
+                                <div t-if="o.program_name"><b>Dastur:</b> <span t-field="o.program_name"/></div>
+                                <div><b>Mas'ul:</b> <span t-field="o.user_id.name"/></div>
+                            </div>
+                        </div>
+                        <h5>1. Kirim materiali</h5>
+                        <table class="table table-sm o_main_table">
+                            <thead><tr><th>Material</th><th>Partiya</th><th class="text-end">Miqdor</th><th class="text-end">kg</th><th class="text-end">Tannarx</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.input_ids" t-as="l">
+                                    <td><span t-field="l.product_id.display_name"/></td>
+                                    <td><span t-field="l.lot_id.name"/></td>
+                                    <td class="text-end"><span t-field="l.product_uom_qty"/> <span t-field="l.uom_id.name"/></td>
+                                    <td class="text-end"><span t-field="l.qty_kg"/></td>
+                                    <td class="text-end"><span t-field="l.value"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <h5>2. Natija</h5>
+                        <table class="table table-sm o_main_table">
+                            <thead><tr><th>Turi</th><th>Mahsulot</th><th>O'lcham / sabab</th><th class="text-end">Miqdor</th><th class="text-end">kg</th><th class="text-end">Tannarx</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.output_ids" t-as="l">
+                                    <td><span t-field="l.output_type"/></td>
+                                    <td><span t-field="l.product_id.display_name"/><t t-if="l.lot_id"> (<span t-field="l.lot_id.name"/>)</t></td>
+                                    <td>
+                                        <t t-if="l.output_type == 'remnant'"><span t-esc="'%g × %g mm' % (l.length, l.width)"/></t>
+                                        <t t-else=""><span t-esc="', '.join(l.scrap_reason_ids.mapped('name'))"/></t>
+                                    </td>
+                                    <td class="text-end"><span t-field="l.product_uom_qty"/> <span t-field="l.uom_id.name"/></td>
+                                    <td class="text-end"><span t-field="l.qty_kg"/></td>
+                                    <td class="text-end"><span t-field="l.value"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="row">
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <tr><td>Kirim, kg</td><td class="text-end"><span t-field="o.input_kg"/></td></tr>
+                                    <tr><td>Buyumlar, kg (chiqish)</td><td class="text-end"><span t-field="o.product_kg"/> (<span t-esc="'%.1f' % o.yield_pct"/>%)</td></tr>
+                                    <tr><td>Qoldiq, kg</td><td class="text-end"><span t-field="o.remnant_kg"/></td></tr>
+                                    <tr><td>Chiqindi + brak, kg</td><td class="text-end"><span t-esc="'%.3f' % (o.waste_kg + o.defect_kg)"/> (<span t-esc="'%.1f' % o.waste_pct"/>%)</td></tr>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <tr><td>Material tannarxi</td><td class="text-end"><span t-field="o.input_value"/></td></tr>
+                                    <tr><td>Buyumlar tannarxi</td><td class="text-end"><span t-field="o.product_value"/></td></tr>
+                                    <tr><td>Qoldiq qiymati</td><td class="text-end"><span t-field="o.remnant_value"/></td></tr>
+                                    <tr><td>Chiqindi (lom) qiymati</td><td class="text-end"><span t-field="o.waste_value"/></td></tr>
+                                    <tr><td>Brak zarari</td><td class="text-end"><span t-field="o.defect_value"/></td></tr>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="row mt-5">
+                            <div class="col-4">Operator: ____________</div>
+                            <div class="col-4">Usta: ____________</div>
+                            <div class="col-4">Omborchi: ____________</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

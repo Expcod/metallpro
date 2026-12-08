@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_metall_dashboard" model="ir.actions.client">
+        <field name="name">Rahbariyat paneli</field>
+        <field name="tag">metall_dashboard</field>
+    </record>
+    <menuitem id="menu_metall_dashboard" name="Rahbariyat paneli" parent="metall_base.menu_metall_root"
+              action="action_metall_dashboard" sequence="1"/>
+</odoo>

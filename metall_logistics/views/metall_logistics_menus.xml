@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_metall_logistics" name="Logistika va xarajatlar" parent="metall_base.menu_metall_root" sequence="50"/>
+    <menuitem id="menu_metall_trips" name="Qatnovlar" parent="menu_metall_logistics" action="action_metall_trip" sequence="10"/>
+    <menuitem id="menu_metall_fuel" name="Yoqilg'i (AYoQSh)" parent="menu_metall_logistics" action="action_metall_fuel" sequence="20"/>
+    <menuitem id="menu_metall_expenses" name="Xarajatlar jurnali" parent="menu_metall_logistics" action="action_metall_expense" sequence="30"/>
+    <menuitem id="menu_metall_vehicles" name="Transport vositalari" parent="menu_metall_logistics" action="fleet.fleet_vehicle_action" sequence="40"/>
+    <menuitem id="menu_metall_rep_trips" name="Qatnovlar marjasi" parent="metall_base.menu_metall_reports" action="action_metall_trip" sequence="50"/>
+    <menuitem id="menu_metall_rep_expense" name="Xarajatlar yo'nalishlar bo'yicha" parent="metall_base.menu_metall_reports" action="action_metall_expense" sequence="60"/>
+</odoo>

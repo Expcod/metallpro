@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="metall_trip_form" model="ir.ui.view">
+        <field name="name">metall.trip.form</field>
+        <field name="model">metall.trip</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_done" type="object" string="Qatnovni yakunlash" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_draft" type="object" string="Qoralamaga" invisible="state != 'cancel'"/>
+                    <button name="action_cancel" type="object" string="Bekor qilish" invisible="state == 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group string="Reys">
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="vehicle_id" readonly="state != 'draft'"/>
+                            <field name="driver_id" readonly="state != 'draft'"/>
+                            <field name="route" readonly="state != 'draft'"/>
+                            <field name="odometer_start" readonly="state != 'draft'"/>
+                            <field name="odometer_end" readonly="state != 'draft'"/>
+                            <field name="distance_km"/>
+                        </group>
+                        <group string="Xarajatlar">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="fuel_type" readonly="state != 'draft'"/>
+                            <field name="fuel_liters" readonly="state != 'draft'"/>
+                            <field name="fuel_norm_liters" invisible="not fuel_norm"/>
+                            <field name="fuel_price" readonly="state != 'draft'"/>
+                            <field name="fuel_cost"/>
+                            <field name="driver_pay" readonly="state != 'draft'"/>
+                            <field name="other_cost" readonly="state != 'draft'"/>
+                            <field name="total_cost" class="fw-bold"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Yetkazilgan buyurtmalar">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sale_order_id" domain="[('state', '=', 'sale')]"/>
+                                    <field name="partner_id"/>
+                                    <field name="picking_id" optional="show"/>
+                                    <field name="address" optional="hide"/>
+                                    <field name="weight_kg" sum="kg"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="delivery_fee" sum="Jami"/>
+                                    <field name="cost_share" sum="Jami"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="expenses" string="Xarajat yozuvlari" invisible="state != 'done'">
+                            <field name="expense_ids">
+                                <list>
+                                    <field name="category"/>
+                                    <field name="direction"/>
+                                    <field name="liters"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="amount" sum="Jami"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group>
+                        <group string="Natija">
+                            <field name="weight_kg"/>
+                            <field name="revenue"/>
+                            <field name="margin" decoration-danger="margin &lt; 0" decoration-success="margin &gt; 0"/>
+                            <field name="margin_pct"/>
+                        </group>
+                        <group string="Samaradorlik">
+                            <field name="cost_per_km"/>
+                            <field name="cost_per_ton"/>
+                            <field name="goods_margin"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="metall_trip_list" model="ir.ui.view">
+        <field name="name">metall.trip.list</field>
+        <field name="model">metall.trip</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="margin &lt; 0" decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id" optional="show"/>
+                <field name="route" optional="show"/>
+                <field name="distance_km" sum="km"/>
+                <field name="weight_kg" sum="kg"/>
+                <field name="fuel_liters" sum="l" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="total_cost" sum="Jami"/>
+                <field name="revenue" sum="Jami"/>
+                <field name="margin" sum="Jami"/>
+                <field name="margin_pct"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="metall_trip_pivot" model="ir.ui.view">
+        <field name="name">metall.trip.pivot</field>
+        <field name="model">metall.trip</field>
+        <field name="arch" type="xml">
+            <pivot string="Qatnovlar tahlili">
+                <field name="vehicle_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="revenue" type="measure"/>
+                <field name="total_cost" type="measure"/>
+                <field name="margin" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="metall_trip_search" model="ir.ui.view">
+        <field name="name">metall.trip.search</field>
+        <field name="model">metall.trip</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+                <field name="line_ids" string="Buyurtma" filter_domain="[('line_ids.sale_order_id', 'ilike', self)]"/>
+                <filter string="Bajarilgan" name="done" domain="[('state', '=', 'done')]"/>
+                <filter string="Zarar ko'rgan" name="loss" domain="[('margin', '&lt;', 0)]"/>
+                <filter string="Sana" name="date" date="date"/>
+                <group>
+                    <filter string="Transport" name="group_vehicle" context="{'group_by': 'vehicle_id'}"/>
+                    <filter string="Haydovchi" name="group_driver" context="{'group_by': 'driver_id'}"/>
+                    <filter string="Oy" name="group_month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_metall_trip" model="ir.actions.act_window">
+        <field name="name">Qatnovlar</field>
+        <field name="res_model">metall.trip</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Birinchi qatnovni yarating</p>
+            <p>Transport, haydovchi, yoqilg'i va yetkazilgan buyurtmalar — har bir reys marjasi avtomatik hisoblanadi.</p>
+        </field>
+    </record>
+
+    <record id="fleet_vehicle_form_metall" model="ir.ui.view">
+        <field name="name">fleet.vehicle.form.metall</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="metall" string="Metall: logistika">
+                    <group>
+                        <field name="metall_fuel_type"/>
+                        <field name="metall_fuel_norm"/>
+                        <field name="metall_capacity_t"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_metall" model="ir.ui.view">
+        <field name="name">product.template.form.metall</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_information']" position="after">
+                <page name="metall" string="Metall">
+                    <group>
+                        <group string="Prokat">
+                            <field name="metall_type"/>
+                            <field name="metall_shape" invisible="not metall_type"/>
+                            <field name="metall_grade_id" invisible="not metall_type"/>
+                        </group>
+                        <group string="O'lchamlar" invisible="not metall_type">
+                            <field name="metall_diameter" invisible="metall_type not in ('armatura', 'krug', 'sim', 'truba')"/>
+                            <field name="metall_thickness" invisible="metall_type in ('armatura', 'krug', 'sim')"/>
+                            <field name="metall_width" invisible="metall_type in ('armatura', 'krug', 'sim', 'truba')"/>
+                            <field name="metall_height" invisible="metall_type not in ('profil', 'shveller', 'balka')"/>
+                            <field name="metall_length"/>
+                        </group>
+                    </group>
+                    <group invisible="not metall_type">
+                        <group string="Konvertatsiya koeffitsiyentlari (nazariy og'irlik)">
+                            <field name="kg_per_m" invisible="metall_shape != 'long'"/>
+                            <field name="kg_per_m2" invisible="metall_shape != 'sheet'"/>
+                            <field name="piece_area_m2" invisible="metall_shape != 'sheet'"/>
+                            <field name="kg_per_piece"/>
+                            <div colspan="2">
+                                <button name="action_metall_compute_theoretical" type="object" icon="fa-calculator"
+                                        class="btn-secondary" string="O'lchamlardan nazariy hisoblash"
+                                        invisible="metall_type in ('shveller', 'balka', 'tayyor', 'lom')"/>
+                            </div>
+                            <div colspan="2" class="text-muted small">
+                                Hisob asosiy birligi — <b>kg</b>. Xarid tonnada, sotuv metr, dona (list) va m² da bo'lishi mumkin:
+                                koeffitsiyent o'zgarsa, mahsulotning o'lchov birliklari avtomatik yangilanadi.
+                                Nazariy va haqiqiy og'irlik farqi inventarizatsiya orqali to'g'rilanadi.
+                            </div>
+                        </group>
+                        <group string="Qoldiq bir nechta birlikda" invisible="not metall_is_kg">
+                            <field name="metall_is_kg" invisible="1"/>
+                            <label for="qty_available" string="kg"/>
+                            <div><field name="qty_available" class="oe_inline" readonly="1"/> kg</div>
+                            <field name="metall_qty_t"/>
+                            <field name="metall_qty_m" invisible="metall_shape != 'long'"/>
+                            <field name="metall_qty_pcs"/>
+                            <field name="metall_qty_m2" invisible="metall_shape != 'sheet'"/>
+                            <div colspan="2">
+                                <button name="action_metall_open_stock_report" type="object" icon="fa-cubes"
+                                        class="btn-link p-0" string="Joylashuvlar bo'yicha qoldiq"/>
+                            </div>
+                        </group>
+                    </group>
+                    <group string="Avtomatik o'lchov birliklari" invisible="not metall_type">
+                        <field name="metall_uom_ids" nolabel="1" colspan="2" readonly="1">
+                            <list create="0" delete="0" decoration-muted="not active">
+                                <field name="name" string="Birlik"/>
+                                <field name="metall_kind" string="Turi"/>
+                                <field name="relative_factor" string="= kg"/>
+                                <field name="active" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_list_metall" model="ir.ui.view">
+        <field name="name">product.template.list.metall</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="metall_type" optional="show"/>
+                <field name="metall_grade_id" optional="show"/>
+                <field name="kg_per_m" optional="show"/>
+                <field name="kg_per_m2" optional="hide"/>
+                <field name="kg_per_piece" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="product_template_search_metall" model="ir.ui.view">
+        <field name="name">product.template.search.metall</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="metall_grade_id"/>
+            </field>
+            <xpath expr="//filter[1]" position="before">
+                <filter string="Metall prokat" name="metall" domain="[('metall_type', 'not in', [False, 'tayyor', 'lom'])]"/>
+                <filter string="Tayyor buyumlar" name="metall_ready" domain="[('metall_type', '=', 'tayyor')]"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//search" position="inside">
+                <filter string="Metall turi" name="group_metall_type" context="{'group_by': 'metall_type'}"/>
+                <filter string="Marka" name="group_metall_grade" context="{'group_by': 'metall_grade_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Metall mahsulotlari menyusi uchun -->
+    <record id="action_metall_products" model="ir.actions.act_window">
+        <field name="name">Metall prokat</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('metall_type', '!=', False)]</field>
+        <field name="context">{'search_default_group_metall_type': 1, 'default_metall_type': 'armatura', 'default_is_storable': True, 'default_type': 'consu'}</field>
+    </record>
+</odoo>

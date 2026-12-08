@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_metall_root" name="Metall ERP" sequence="5"
+              web_icon="metall_base,static/description/icon.png"
+              groups="base.group_user"/>
+
+    <menuitem id="menu_metall_stock" name="Ombor" parent="menu_metall_root" sequence="30"/>
+    <menuitem id="menu_metall_stock_report" name="Qoldiqlar (t · m · dona · m²)" parent="menu_metall_stock"
+              action="action_metall_stock_report" sequence="10"/>
+    <menuitem id="menu_metall_remnants" name="List qoldiqlari" parent="menu_metall_stock"
+              action="action_metall_remnants" sequence="20"/>
+    <menuitem id="menu_metall_owner_report" name="Kimning mahsuloti qayerda" parent="menu_metall_stock"
+              action="action_metall_owner_report" sequence="30"/>
+
+    <menuitem id="menu_metall_reports" name="Hisobotlar" parent="menu_metall_root" sequence="80"/>
+
+    <menuitem id="menu_metall_config" name="Sozlamalar" parent="menu_metall_root" sequence="100"/>
+    <menuitem id="menu_metall_products" name="Metall prokat (nomenklatura)" parent="menu_metall_config"
+              action="action_metall_products" sequence="10"/>
+    <menuitem id="menu_metall_grades" name="Metall markalari" parent="menu_metall_config"
+              action="action_metall_grade" sequence="20"/>
+
+    <!-- Standart Ombor ilovasi hisobotlarida ham -->
+    <menuitem id="menu_stock_metall_report" name="Qoldiqlar (t · m · dona · m²)" parent="stock.menu_warehouse_report"
+              action="action_metall_stock_report" sequence="1"/>
+</odoo>

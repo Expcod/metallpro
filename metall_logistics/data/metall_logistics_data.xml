@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_metall_trip" model="ir.sequence">
+            <field name="name">Qatnov</field>
+            <field name="code">metall.trip</field>
+            <field name="prefix">QTN/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="product_delivery_service" model="product.template">
+            <field name="name">Yetkazib berish xizmati</field>
+            <field name="default_code">YETKAZ</field>
+            <field name="type">service</field>
+            <field name="list_price">250000</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="description_sale">O'z transportimizda yetkazib berish</field>
+        </record>
+        <record id="product_cutting_service" model="product.template">
+            <field name="name">Mijoz o'lchami bo'yicha kesish xizmati</field>
+            <field name="default_code">KESISH</field>
+            <field name="type">service</field>
+            <field name="list_price">15000</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="description_sale">Bir kesim (rez) narxi</field>
+        </record>
+    </data>
+</odoo>

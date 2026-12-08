@@ -1,0 +1,244 @@
+.o_metall_terminal {
+    --mt-bg: #0f1720;
+    --mt-panel: #17212c;
+    --mt-panel-2: #1e2a37;
+    --mt-line: #2a3846;
+    --mt-text: #e8eef4;
+    --mt-muted: #8b9bab;
+    --mt-work: #22a45d;
+    --mt-idle: #e0a526;
+    --mt-down: #df4848;
+    --mt-off: #5d6b79;
+    --mt-ready: #2f86d6;
+
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--mt-bg);
+    color: var(--mt-text);
+    font-size: 16px;
+    overflow: auto;
+    user-select: none;
+
+    .o_mt_topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 24px;
+        background: var(--mt-panel);
+        border-bottom: 1px solid var(--mt-line);
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+    .o_mt_brand {
+        font-size: 20px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        .o_mt_sep { margin: 0 10px; color: var(--mt-muted); }
+        .o_mt_machine_title { color: #fff; }
+    }
+    .o_mt_top_right { display: flex; align-items: center; gap: 12px; }
+    .o_mt_clock { font-size: 22px; font-variant-numeric: tabular-nums; margin-right: 8px; color: var(--mt-muted); }
+
+    .o_mt_btn {
+        border: 0;
+        border-radius: 12px;
+        padding: 14px 20px;
+        font-size: 17px;
+        font-weight: 600;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: transform 0.08s ease, filter 0.15s ease;
+        &:active { transform: scale(0.97); }
+        &:hover { filter: brightness(1.08); }
+        &[disabled] { opacity: 0.5; }
+        .fa { font-size: 20px; }
+    }
+    .o_mt_btn_ghost { background: transparent; border: 1px solid var(--mt-line); padding: 10px 16px; font-size: 15px; }
+    .o_mt_btn_ghost_dark { background: var(--mt-panel-2); border: 1px solid var(--mt-line); }
+    .o_mt_btn_start { background: var(--mt-work); }
+    .o_mt_btn_finish { background: var(--mt-ready); }
+    .o_mt_btn_idle { background: var(--mt-idle); color: #1b1b1b; }
+    .o_mt_btn_down { background: var(--mt-down); }
+    .o_mt_btn_waste { background: #7b5cd6; }
+    .o_mt_btn_off { background: var(--mt-off); }
+
+    // ---------------------------------------------------------------- tiles
+    .o_mt_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 18px;
+        padding: 24px;
+    }
+    .o_mt_tile {
+        text-align: left;
+        background: var(--mt-panel);
+        border: 1px solid var(--mt-line);
+        border-left: 8px solid var(--mt-off);
+        border-radius: 16px;
+        padding: 18px 20px;
+        color: var(--mt-text);
+        min-height: 170px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        cursor: pointer;
+        &:hover { background: var(--mt-panel-2); }
+        &.o_mt_work { border-left-color: var(--mt-work); .o_mt_tile_state { color: var(--mt-work); } }
+        &.o_mt_idle { border-left-color: var(--mt-idle); .o_mt_tile_state { color: var(--mt-idle); } }
+        &.o_mt_down { border-left-color: var(--mt-down); .o_mt_tile_state { color: var(--mt-down); } }
+        &.o_mt_off .o_mt_tile_state { color: var(--mt-muted); }
+    }
+    .o_mt_tile_state { font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; .fa { margin-right: 6px; } }
+    .o_mt_tile_name { font-size: 22px; font-weight: 700; }
+    .o_mt_tile_type { color: var(--mt-muted); font-size: 14px; }
+    .o_mt_tile_footer {
+        margin-top: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        color: var(--mt-muted);
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // ---------------------------------------------------------------- machine
+    .o_mt_machine {
+        display: grid;
+        grid-template-columns: minmax(320px, 420px) 1fr;
+        gap: 20px;
+        padding: 20px 24px;
+        flex: 1;
+        @media (max-width: 900px) { grid-template-columns: 1fr; }
+    }
+    .o_mt_left { display: flex; flex-direction: column; gap: 16px; }
+    .o_mt_state_card {
+        border-radius: 20px;
+        padding: 26px 22px;
+        text-align: center;
+        background: var(--mt-off);
+        &.o_mt_work { background: linear-gradient(160deg, #27b866, #17803f); }
+        &.o_mt_idle { background: linear-gradient(160deg, #f0b632, #c38611); color: #1b1b1b; }
+        &.o_mt_down { background: linear-gradient(160deg, #ea5656, #b62f2f); }
+        &.o_mt_off { background: linear-gradient(160deg, #66778a, #45525f); }
+    }
+    .o_mt_state_icon { font-size: 54px; line-height: 1; }
+    .o_mt_state_label { font-size: 26px; font-weight: 700; margin-top: 8px; }
+    .o_mt_state_reason { font-size: 17px; margin-top: 4px; opacity: 0.9; }
+    .o_mt_state_timer { font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 8px; letter-spacing: 0.02em; }
+    .o_mt_state_sub { opacity: 0.85; font-size: 14px; }
+
+    .o_mt_today { background: var(--mt-panel); border: 1px solid var(--mt-line); border-radius: 16px; padding: 14px 16px; }
+    .o_mt_today_title { color: var(--mt-muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .o_mt_today_bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--mt-panel-2); }
+    .o_mt_seg.o_mt_work, .o_mt_dot.o_mt_work { background: var(--mt-work); }
+    .o_mt_seg.o_mt_idle, .o_mt_dot.o_mt_idle { background: var(--mt-idle); }
+    .o_mt_seg.o_mt_down, .o_mt_dot.o_mt_down { background: var(--mt-down); }
+    .o_mt_today_legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 14px; color: var(--mt-muted); }
+    .o_mt_dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+
+    .o_mt_actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; .o_mt_btn { padding: 20px 10px; flex-direction: column; gap: 6px; .fa { font-size: 26px; } } }
+
+    .o_mt_right { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .o_mt_queue_title { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    .o_mt_badge { background: var(--mt-panel-2); border-radius: 20px; padding: 2px 12px; font-size: 14px; color: var(--mt-muted); }
+    .o_mt_empty { text-align: center; color: var(--mt-muted); padding: 60px 0; .fa { font-size: 48px; margin-bottom: 10px; } }
+    .o_mt_wo {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: var(--mt-panel);
+        border: 1px solid var(--mt-line);
+        border-radius: 16px;
+        padding: 16px 18px;
+        &.o_mt_wo_running { border-color: var(--mt-work); box-shadow: 0 0 0 2px rgba(34, 164, 93, 0.35) inset; }
+    }
+    .o_mt_wo_main { flex: 1; min-width: 0; }
+    .o_mt_wo_head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .o_mt_wo_mo { font-weight: 700; font-size: 17px; }
+    .o_mt_wo_op { color: var(--mt-muted); }
+    .o_mt_wo_product { font-size: 19px; font-weight: 600; margin: 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .o_mt_wo_meta { display: flex; flex-wrap: wrap; gap: 16px; color: var(--mt-muted); font-size: 14px; }
+    .o_mt_wo_btns { display: flex; gap: 10px; flex-shrink: 0; }
+    .o_mt_pill { border-radius: 20px; padding: 2px 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #fff;
+        &.o_mt_work { background: var(--mt-work); }
+        &.o_mt_idle { background: var(--mt-idle); color: #1b1b1b; }
+        &.o_mt_ready { background: var(--mt-ready); }
+        &.o_mt_off { background: var(--mt-off); }
+    }
+
+    // ---------------------------------------------------------------- modal
+    .o_mt_modal_backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 10, 15, 0.72);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+    }
+    .o_mt_modal {
+        width: min(680px, 94vw);
+        background: var(--mt-panel);
+        border: 1px solid var(--mt-line);
+        border-radius: 20px;
+        padding: 24px;
+        max-height: 90vh;
+        overflow: auto;
+    }
+    .o_mt_modal_title { font-size: 22px; font-weight: 700; margin-bottom: 16px; }
+    .o_mt_reasons { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .o_mt_reasons_small .o_mt_reason { padding: 12px; font-size: 15px; }
+    .o_mt_reason {
+        background: var(--mt-panel-2);
+        color: var(--mt-text);
+        border: 1px solid var(--mt-line);
+        border-left: 6px solid var(--mt-off);
+        border-radius: 12px;
+        padding: 18px 14px;
+        font-size: 17px;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+        &.active { background: #2c3e52; border-color: var(--mt-ready); }
+        &.o_mt_cat_planned { border-left-color: var(--mt-ready); }
+        &.o_mt_cat_technical { border-left-color: var(--mt-down); }
+        &.o_mt_cat_organizational { border-left-color: var(--mt-idle); }
+        &.o_mt_cat_external { border-left-color: #7b5cd6; }
+    }
+    .o_mt_toggle {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+        button {
+            flex: 1;
+            background: var(--mt-panel-2);
+            color: var(--mt-text);
+            border: 1px solid var(--mt-line);
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            &.active { background: var(--mt-ready); border-color: var(--mt-ready); }
+        }
+    }
+    .o_mt_label { display: block; color: var(--mt-muted); font-size: 13px; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .o_mt_input {
+        width: 100%;
+        background: var(--mt-bg);
+        color: var(--mt-text);
+        border: 1px solid var(--mt-line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 20px;
+        option { background: var(--mt-bg); color: var(--mt-text); }
+    }
+    .o_mt_row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .o_mt_modal_btns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+}

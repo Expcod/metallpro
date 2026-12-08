@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_metall_cut_order_user,metall.cut.order user,metall.cut.order,stock.group_stock_user,cru,
+access_metall_cut_order_manager,metall.cut.order manager,metall.cut.order,stock.group_stock_manager,crud,
+access_metall_cut_input_user,metall.cut.input user,metall.cut.input,stock.group_stock_user,crud,
+access_metall_cut_output_user,metall.cut.output user,metall.cut.output,stock.group_stock_user,crud,
+access_metall_cut_order_mrp,metall.cut.order mrp,metall.cut.order,mrp.group_mrp_user,cru,
+access_metall_cut_input_mrp,metall.cut.input mrp,metall.cut.input,mrp.group_mrp_user,crud,
+access_metall_cut_output_mrp,metall.cut.output mrp,metall.cut.output,mrp.group_mrp_user,crud,
+metall_cut_order_comp_rule,metall.cut.order multi-company,metall.cut.order,,crud,"[('company_id', 'in', company_ids)]"

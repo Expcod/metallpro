@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="metall_machine_event_list" model="ir.ui.view">
+        <field name="name">metall.machine.event.list</field>
+        <field name="model">metall.machine.event</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'work'" decoration-warning="state == 'idle'" decoration-danger="state == 'down'">
+                <field name="workcenter_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'work'"
+                       decoration-warning="state == 'idle'" decoration-danger="state == 'down'"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="duration_hours" widget="float_time" sum="Jami"/>
+                <field name="reason_id" optional="show"/>
+                <field name="production_id" optional="show"/>
+                <field name="sale_order_id" optional="show"/>
+                <field name="program_name" optional="hide"/>
+                <field name="parts_count" sum="dona" optional="show"/>
+                <field name="processed_kg" sum="kg" optional="show"/>
+                <field name="energy_kwh" sum="kVt·soat" optional="hide"/>
+                <field name="gas_m3" sum="m³" optional="hide"/>
+                <field name="source" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="cost" sum="Jami" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="metall_machine_event_form" model="ir.ui.view">
+        <field name="name">metall.machine.event.form</field>
+        <field name="model">metall.machine.event</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="workcenter_id"/>
+                            <field name="state"/>
+                            <field name="reason_id" invisible="state != 'down'"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="duration_display"/>
+                        </group>
+                        <group>
+                            <field name="production_id"/>
+                            <field name="workorder_id"/>
+                            <field name="sale_order_id"/>
+                            <field name="operator_id"/>
+                            <field name="source"/>
+                            <field name="external_uid"/>
+                        </group>
+                    </group>
+                    <group string="Stanok ma'lumotlari">
+                        <group>
+                            <field name="program_name"/>
+                            <field name="cut_time_hours" widget="float_time"/>
+                            <field name="parts_count"/>
+                            <field name="processed_kg"/>
+                        </group>
+                        <group>
+                            <field name="energy_kwh"/>
+                            <field name="gas_m3"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="cost"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="metall_machine_event_pivot" model="ir.ui.view">
+        <field name="name">metall.machine.event.pivot</field>
+        <field name="model">metall.machine.event</field>
+        <field name="arch" type="xml">
+            <pivot string="Stanoklar bandligi" sample="1">
+                <field name="workcenter_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="duration_hours" type="measure" widget="float_time"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="metall_machine_event_graph" model="ir.ui.view">
+        <field name="name">metall.machine.event.graph</field>
+        <field name="model">metall.machine.event</field>
+        <field name="arch" type="xml">
+            <graph string="Stanoklar bandligi" type="bar" stacked="1" sample="1">
+                <field name="workcenter_id"/>
+                <field name="state"/>
+                <field name="duration_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="metall_machine_event_calendar" model="ir.ui.view">
+        <field name="name">metall.machine.event.calendar</field>
+        <field name="model">metall.machine.event</field>
+        <field name="arch" type="xml">
+            <calendar string="Stanok jurnali" date_start="date_start" date_stop="date_end" color="state" mode="day"
+                      quick_create="0" event_open_popup="1">
+                <field name="workcenter_id" filters="1"/>
+                <field name="state"/>
+                <field name="production_id"/>
+                <field name="reason_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="metall_machine_event_search" model="ir.ui.view">
+        <field name="name">metall.machine.event.search</field>
+        <field name="model">metall.machine.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="workcenter_id"/>
+                <field name="production_id"/>
+                <field name="sale_order_id"/>
+                <field name="reason_id"/>
+                <filter string="Buyurtma bo'yicha ish" name="work" domain="[('state', '=', 'work')]"/>
+                <filter string="Salt yurish" name="idle" domain="[('state', '=', 'idle')]"/>
+                <filter string="To'xtab turish" name="down" domain="[('state', '=', 'down')]"/>
+                <separator/>
+                <filter string="Bugun" name="today"
+                        domain="[('date_start', '&gt;=', (context_today()).strftime('%Y-%m-%d'))]"/>
+                <filter string="Oxirgi 7 kun" name="last7"
+                        domain="[('date_start', '&gt;=', (context_today() - relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Oxirgi 30 kun" name="last30"
+                        domain="[('date_start', '&gt;=', (context_today() - relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Sana" name="date" date="date_start"/>
+                <separator/>
+                <filter string="Bodor API" name="api" domain="[('source', '=', 'api')]"/>
+                <filter string="Datchik" name="sensor" domain="[('source', '=', 'sensor')]"/>
+                <filter string="Terminal / MES" name="mes" domain="[('source', 'in', ('operator', 'mes'))]"/>
+                <group>
+                    <filter string="Stanok" name="group_wc" context="{'group_by': 'workcenter_id'}"/>
+                    <filter string="Holat" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Sabab" name="group_reason" context="{'group_by': 'reason_id'}"/>
+                    <filter string="Kun" name="group_day" context="{'group_by': 'date_start:day'}"/>
+                    <filter string="Hafta" name="group_week" context="{'group_by': 'date_start:week'}"/>
+                    <filter string="Oy" name="group_month" context="{'group_by': 'date_start:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_metall_machine_event" model="ir.actions.act_window">
+        <field name="name">Stanok holat jurnali</field>
+        <field name="res_model">metall.machine.event</field>
+        <field name="view_mode">list,pivot,graph,calendar,form</field>
+        <field name="context">{'search_default_last30': 1}</field>
+    </record>
+
+    <record id="action_metall_machine_utilization" model="ir.actions.act_window">
+        <field name="name">Stanoklar bandligi</field>
+        <field name="res_model">metall.machine.event</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="context">{'search_default_last30': 1}</field>
+    </record>
+
+    <record id="metall_machine_output_pivot" model="ir.ui.view">
+        <field name="name">metall.machine.event.output.pivot</field>
+        <field name="model">metall.machine.event</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <pivot string="Ishlab chiqarish hajmi">
+                <field name="workcenter_id" type="row"/>
+                <field name="date_start" interval="week" type="col"/>
+                <field name="processed_kg" type="measure"/>
+                <field name="parts_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="metall_machine_output_graph" model="ir.ui.view">
+        <field name="name">metall.machine.event.output.graph</field>
+        <field name="model">metall.machine.event</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <graph string="Ishlab chiqarish hajmi" type="line">
+                <field name="date_start" interval="day"/>
+                <field name="workcenter_id"/>
+                <field name="processed_kg" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_metall_machine_output" model="ir.actions.act_window">
+        <field name="name">Stanoklar ishlab chiqarish hajmi (kun · hafta · oy)</field>
+        <field name="res_model">metall.machine.event</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('state', '=', 'work')]</field>
+        <field name="context">{'search_default_last30': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'pivot', 'view_id': ref('metall_machine_output_pivot')}), (0, 0, {'view_mode': 'graph', 'view_id': ref('metall_machine_output_graph')})]"/>
+    </record>
+</odoo>

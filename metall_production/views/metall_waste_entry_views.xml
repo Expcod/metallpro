@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="metall_waste_entry_list" model="ir.ui.view">
+        <field name="name">metall.waste.entry.list</field>
+        <field name="model">metall.waste.entry</field>
+        <field name="arch" type="xml">
+            <list editable="top" decoration-danger="entry_type == 'defect'">
+                <field name="date"/>
+                <field name="entry_type"/>
+                <field name="production_id"/>
+                <field name="workorder_id" domain="[('production_id', '=', production_id)]"/>
+                <field name="workcenter_id"/>
+                <field name="sale_order_id" optional="show"/>
+                <field name="product_id" optional="hide"/>
+                <field name="qty_kg" sum="kg"/>
+                <field name="defect_qty" sum="dona"/>
+                <field name="reason_id"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="value" sum="Jami" optional="show"/>
+                <field name="operator_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="metall_waste_entry_pivot" model="ir.ui.view">
+        <field name="name">metall.waste.entry.pivot</field>
+        <field name="model">metall.waste.entry</field>
+        <field name="arch" type="xml">
+            <pivot string="Bosqichlar bo'yicha chiqindi">
+                <field name="workcenter_id" type="row"/>
+                <field name="entry_type" type="col"/>
+                <field name="qty_kg" type="measure"/>
+                <field name="value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="metall_waste_entry_search" model="ir.ui.view">
+        <field name="name">metall.waste.entry.search</field>
+        <field name="model">metall.waste.entry</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="production_id"/>
+                <field name="sale_order_id"/>
+                <field name="workcenter_id"/>
+                <field name="reason_id"/>
+                <filter string="Chiqindi" name="waste" domain="[('entry_type', '=', 'waste')]"/>
+                <filter string="Brak" name="defect" domain="[('entry_type', '=', 'defect')]"/>
+                <filter string="Sana" name="date" date="date"/>
+                <group>
+                    <filter string="Stanok (bosqich)" name="group_wc" context="{'group_by': 'workcenter_id'}"/>
+                    <filter string="Buyurtma" name="group_so" context="{'group_by': 'sale_order_id'}"/>
+                    <filter string="Sabab" name="group_reason" context="{'group_by': 'reason_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_metall_waste_entry" model="ir.actions.act_window">
+        <field name="name">Bosqichlar bo'yicha chiqindi va brak</field>
+        <field name="res_model">metall.waste.entry</field>
+        <field name="view_mode">pivot,list</field>
+    </record>
+
+    <!-- Ishlab chiqarish buyurtmasi formasida -->
+    <record id="mrp_production_form_metall" model="ir.ui.view">
+        <field name="name">mrp.production.form.metall</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="metall_waste" string="Chiqindi va brak">
+                    <field name="metall_waste_ids" context="{'default_production_id': id}">
+                        <list editable="bottom">
+                            <field name="date"/>
+                            <field name="entry_type"/>
+                            <field name="workorder_id" domain="[('production_id', '=', parent.id)]"/>
+                            <field name="qty_kg" sum="kg"/>
+                            <field name="defect_qty" sum="dona"/>
+                            <field name="reason_id"/>
+                            <field name="operator_id" optional="hide"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+            <xpath expr="//group[@name='group_extra_info']//field[@name='user_id']" position="before">
+                <field name="metall_sale_order_id" invisible="not metall_sale_order_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

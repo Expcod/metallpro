@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_lot_form_metall" model="ir.ui.view">
+        <field name="name">stock.lot.form.metall</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='main_group']" position="after">
+                <group string="Foydalanishga yaroqli qoldiq (list / quvur bo'lagi)">
+                    <group>
+                        <field name="metall_is_remnant"/>
+                        <field name="remnant_length" invisible="not metall_is_remnant"/>
+                        <field name="remnant_width" invisible="not metall_is_remnant"/>
+                        <field name="remnant_thickness" invisible="not metall_is_remnant"/>
+                    </group>
+                    <group invisible="not metall_is_remnant">
+                        <field name="remnant_grade_id"/>
+                        <field name="remnant_area_m2"/>
+                        <field name="remnant_theoretical_kg"/>
+                        <field name="remnant_source"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="metall_remnant_list" model="ir.ui.view">
+        <field name="name">stock.lot.list.remnant</field>
+        <field name="model">stock.lot</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="remnant_grade_id"/>
+                <field name="remnant_thickness"/>
+                <field name="remnant_length"/>
+                <field name="remnant_width"/>
+                <field name="remnant_area_m2" sum="m²"/>
+                <field name="product_qty" string="Qoldiq, kg" sum="kg"/>
+                <field name="remnant_source"/>
+                <field name="create_date" string="Sana" widget="date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_metall_remnants" model="ir.actions.act_window">
+        <field name="name">List qoldiqlari (o'lchamlari bilan)</field>
+        <field name="res_model">stock.lot</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="metall_remnant_list"/>
+        <field name="domain">[('metall_is_remnant', '=', True)]</field>
+        <field name="context">{'search_default_on_hand': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Hozircha qoldiq bo'laklar yo'q</p>
+            <p>Bichish hujjatida «Foydalanishga yaroqli qoldiq» qatori qo'shilganda bo'lak o'lchamlari bilan shu yerda paydo bo'ladi.</p>
+        </field>
+    </record>
+</odoo>

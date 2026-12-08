@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="metall_grade_list" model="ir.ui.view">
+        <field name="name">metall.grade.list</field>
+        <field name="model">metall.grade</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="density"/>
+                <field name="standard"/>
+                <field name="note"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_metall_grade" model="ir.actions.act_window">
+        <field name="name">Metall markalari</field>
+        <field name="res_model">metall.grade</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+</odoo>

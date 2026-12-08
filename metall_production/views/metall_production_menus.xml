@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_metall_production_orders" name="Mijoz buyurtmalari (ishlab chiqarish)"
+              parent="metall_cutting.menu_metall_production" action="action_metall_production_orders" sequence="10"/>
+    <menuitem id="menu_metall_mo" name="Ishlab chiqarish buyurtmalari"
+              parent="metall_cutting.menu_metall_production" action="mrp.mrp_production_action" sequence="20"/>
+    <menuitem id="menu_metall_waste" name="Bosqichlar bo'yicha chiqindi"
+              parent="metall_cutting.menu_metall_production" action="action_metall_waste_entry" sequence="40"/>
+
+    <menuitem id="menu_metall_machines_root" name="Stanoklar" parent="metall_base.menu_metall_root" sequence="40"/>
+    <menuitem id="menu_metall_terminal" name="Operator terminali" parent="menu_metall_machines_root"
+              action="action_metall_operator_terminal" sequence="5"/>
+    <menuitem id="menu_metall_machines" name="Stanoklar" parent="menu_metall_machines_root"
+              action="action_metall_machines" sequence="10"/>
+    <menuitem id="menu_metall_machine_events" name="Holat jurnali" parent="menu_metall_machines_root"
+              action="action_metall_machine_event" sequence="20"/>
+
+    <menuitem id="menu_metall_rep_planfact" name="Buyurtmalar: reja / fakt va marja"
+              parent="metall_base.menu_metall_reports" action="action_metall_planfact" sequence="10"/>
+    <menuitem id="menu_metall_rep_utilization" name="Stanoklar bandligi"
+              parent="metall_base.menu_metall_reports" action="action_metall_machine_utilization" sequence="20"/>
+    <menuitem id="menu_metall_rep_output" name="Stanoklar ishlab chiqarish hajmi"
+              parent="metall_base.menu_metall_reports" action="action_metall_machine_output" sequence="30"/>
+    <menuitem id="menu_metall_rep_waste" name="Bosqichlar bo'yicha chiqindi"
+              parent="metall_base.menu_metall_reports" action="action_metall_waste_entry" sequence="35"/>
+
+    <menuitem id="menu_metall_downtime_reasons" name="To'xtab turish sabablari"
+              parent="metall_base.menu_metall_config" action="action_metall_downtime_reason" sequence="30"/>
+</odoo>

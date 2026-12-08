@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Miqdor aniqligi: kg ↔ m / dona / m² konvertatsiyasi uchun 3 xona -->
+    <record id="uom.decimal_product_uom" model="decimal.precision">
+        <field name="digits">3</field>
+    </record>
+
+    <record id="grade_st3" model="metall.grade">
+        <field name="name">St3sp</field><field name="sequence">1</field><field name="standard">GOST 380-2005</field>
+        <field name="note">Uglerodli konstruksion po'lat (list, burchak, polosa)</field>
+    </record>
+    <record id="grade_a500c" model="metall.grade">
+        <field name="name">A500C</field><field name="sequence">2</field><field name="standard">GOST 34028-2016</field>
+        <field name="note">Payvandlanadigan armatura</field>
+    </record>
+    <record id="grade_a240" model="metall.grade">
+        <field name="name">A240 (A-I)</field><field name="sequence">3</field><field name="standard">GOST 5781-82</field>
+        <field name="note">Silliq armatura</field>
+    </record>
+    <record id="grade_09g2s" model="metall.grade">
+        <field name="name">09G2S</field><field name="sequence">4</field><field name="standard">GOST 19281-2014</field>
+        <field name="note">Past legirlangan, sovuqqa chidamli</field>
+    </record>
+    <record id="grade_st20" model="metall.grade">
+        <field name="name">St20</field><field name="sequence">5</field><field name="standard">GOST 1050-2013</field>
+        <field name="note">Quvurlar va profillar</field>
+    </record>
+    <record id="grade_aisi304" model="metall.grade">
+        <field name="name">AISI 304</field><field name="sequence">6</field><field name="density">7.93</field>
+        <field name="standard">ASTM A240</field><field name="note">Zanglamas po'lat</field>
+    </record>
+    <record id="grade_08ps" model="metall.grade">
+        <field name="name">08ps (oc)</field><field name="sequence">7</field><field name="standard">GOST 14918-80</field>
+        <field name="note">Ruxlangan (sinklangan) list</field>
+    </record>
+</odoo>

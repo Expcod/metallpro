@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="metall_production.OperatorTerminal">
+        <div class="o_metall_terminal">
+            <header class="o_mt_topbar">
+                <div class="o_mt_brand">
+                    <i class="fa fa-industry me-2"/>
+                    <span>Operator terminali</span>
+                    <t t-if="this.state.data">
+                        <span class="o_mt_sep">/</span>
+                        <span class="o_mt_machine_title" t-esc="this.state.data.machine.name"/>
+                    </t>
+                </div>
+                <div class="o_mt_top_right">
+                    <span class="o_mt_clock" t-esc="this.clockText"/>
+                    <button t-if="this.state.machineId" class="o_mt_btn o_mt_btn_ghost" t-on-click="() => this.back()">
+                        <i class="fa fa-th-large me-2"/>Stanoklar
+                    </button>
+                    <button class="o_mt_btn o_mt_btn_ghost" t-on-click="() => this.exit()">
+                        <i class="fa fa-sign-out me-2"/>Chiqish
+                    </button>
+                </div>
+            </header>
+
+            <!-- ============ Stanok tanlash ============ -->
+            <div t-if="!this.state.machineId" class="o_mt_grid">
+                <t t-foreach="this.state.machines" t-as="m" t-key="m.id">
+                    <button t-att-class="'o_mt_tile ' + this.meta(m.state).cls" t-on-click="() => this.openMachine(m.id)">
+                        <div class="o_mt_tile_state">
+                            <i t-att-class="'fa ' + this.meta(m.state).icon"/>
+                            <span t-esc="this.meta(m.state).label"/>
+                        </div>
+                        <div class="o_mt_tile_name" t-esc="m.name"/>
+                        <div class="o_mt_tile_type" t-esc="m.type"/>
+                        <div class="o_mt_tile_footer">
+                            <span t-if="m.since and m.state !== 'off'"><i class="fa fa-clock-o me-1"/><t t-esc="this.elapsed(m.since)"/></span>
+                            <span t-if="m.order"><i class="fa fa-cog me-1"/><t t-esc="m.order"/></span>
+                            <span><i class="fa fa-list me-1"/><t t-esc="m.queue"/> ish</span>
+                            <span><i class="fa fa-pie-chart me-1"/><t t-esc="m.utilization"/>%</span>
+                        </div>
+                    </button>
+                </t>
+            </div>
+
+            <!-- ============ Stanok ekrani ============ -->
+            <div t-if="this.state.machineId and this.state.data" class="o_mt_machine">
+                <t t-set="mc" t-value="this.state.data.machine"/>
+                <section class="o_mt_left">
+                    <div t-att-class="'o_mt_state_card ' + this.meta(mc.state).cls">
+                        <div class="o_mt_state_icon"><i t-att-class="'fa ' + this.meta(mc.state).icon"/></div>
+                        <div class="o_mt_state_label" t-esc="this.meta(mc.state).label"/>
+                        <div t-if="mc.reason" class="o_mt_state_reason" t-esc="mc.reason"/>
+                        <div class="o_mt_state_timer" t-esc="mc.state !== 'off' ? this.elapsed(mc.since) : '—'"/>
+                        <div class="o_mt_state_sub"><t t-esc="mc.type"/><t t-if="mc.model"> · <t t-esc="mc.model"/></t></div>
+                    </div>
+
+                    <div class="o_mt_today">
+                        <div class="o_mt_today_title">Bugun</div>
+                        <div class="o_mt_today_bar">
+                            <div class="o_mt_seg o_mt_work" t-att-style="'width:' + this.pct('work') + '%'"/>
+                            <div class="o_mt_seg o_mt_idle" t-att-style="'width:' + this.pct('idle') + '%'"/>
+                            <div class="o_mt_seg o_mt_down" t-att-style="'width:' + this.pct('down') + '%'"/>
+                        </div>
+                        <div class="o_mt_today_legend">
+                            <span><b class="o_mt_dot o_mt_work"/>Ish: <t t-esc="this.hours(this.state.data.today.work)"/></span>
+                            <span><b class="o_mt_dot o_mt_idle"/>Salt: <t t-esc="this.hours(this.state.data.today.idle)"/></span>
+                            <span><b class="o_mt_dot o_mt_down"/>To'xtash: <t t-esc="this.hours(this.state.data.today.down)"/></span>
+                        </div>
+                    </div>
+
+                    <div class="o_mt_actions">
+                        <button class="o_mt_btn o_mt_btn_idle" t-att-disabled="this.state.busy" t-on-click="() => this.doAction('idle')">
+                            <i class="fa fa-pause-circle"/>Salt yurish
+                        </button>
+                        <button class="o_mt_btn o_mt_btn_down" t-att-disabled="this.state.busy" t-on-click="() => { this.state.dialog = 'down'; }">
+                            <i class="fa fa-stop-circle"/>To'xtab turish
+                        </button>
+                        <button class="o_mt_btn o_mt_btn_waste" t-att-disabled="this.state.busy" t-on-click="() => this.openWaste(null)">
+                            <i class="fa fa-recycle"/>Chiqindi / brak
+                        </button>
+                        <button class="o_mt_btn o_mt_btn_off" t-att-disabled="this.state.busy" t-on-click="() => this.doAction('off')">
+                            <i class="fa fa-power-off"/>O'chirish
+                        </button>
+                    </div>
+                </section>
+
+                <section class="o_mt_right">
+                    <div class="o_mt_queue_title">
+                        Navbatdagi ishlar
+                        <span class="o_mt_badge" t-esc="this.state.data.workorders.length"/>
+                    </div>
+                    <div t-if="!this.state.data.workorders.length" class="o_mt_empty">
+                        <i class="fa fa-check-circle-o"/>
+                        <div>Bu stanok uchun navbatda ish yo'q</div>
+                    </div>
+                    <t t-foreach="this.state.data.workorders" t-as="wo" t-key="wo.id">
+                        <div t-att-class="'o_mt_wo' + (wo.is_running ? ' o_mt_wo_running' : '')">
+                            <div class="o_mt_wo_main">
+                                <div class="o_mt_wo_head">
+                                    <span class="o_mt_wo_mo" t-esc="wo.production"/>
+                                    <span class="o_mt_wo_op" t-esc="wo.name"/>
+                                    <span t-if="wo.is_running" class="o_mt_pill o_mt_work">ishlamoqda</span>
+                                    <span t-elif="wo.state === 'progress'" class="o_mt_pill o_mt_idle">pauzada</span>
+                                    <span t-elif="wo.state === 'ready'" class="o_mt_pill o_mt_ready">tayyor</span>
+                                    <span t-else="" class="o_mt_pill o_mt_off">kutmoqda</span>
+                                </div>
+                                <div class="o_mt_wo_product" t-esc="wo.product"/>
+                                <div class="o_mt_wo_meta">
+                                    <span><i class="fa fa-cubes me-1"/><t t-esc="wo.qty"/> <t t-esc="wo.uom"/></span>
+                                    <span t-if="wo.customer"><i class="fa fa-user me-1"/><t t-esc="wo.customer"/> · <t t-esc="wo.sale_order"/></span>
+                                    <span><i class="fa fa-clock-o me-1"/><t t-esc="Math.round(wo.duration)"/> / <t t-esc="Math.round(wo.duration_expected)"/> daq</span>
+                                    <span t-if="wo.waste_kg"><i class="fa fa-recycle me-1"/><t t-esc="wo.waste_kg"/> kg</span>
+                                </div>
+                            </div>
+                            <div class="o_mt_wo_btns">
+                                <button t-if="!wo.is_running" class="o_mt_btn o_mt_btn_start" t-att-disabled="this.state.busy"
+                                        t-on-click="() => this.doAction('start', { workorder_id: wo.id })">
+                                    <i class="fa fa-play"/>Boshlash
+                                </button>
+                                <button t-if="wo.is_running" class="o_mt_btn o_mt_btn_idle" t-att-disabled="this.state.busy"
+                                        t-on-click="() => this.doAction('pause', { workorder_id: wo.id })">
+                                    <i class="fa fa-pause"/>Pauza
+                                </button>
+                                <button t-if="wo.state === 'progress'" class="o_mt_btn o_mt_btn_finish" t-att-disabled="this.state.busy"
+                                        t-on-click="() => this.doAction('finish', { workorder_id: wo.id })">
+                                    <i class="fa fa-check"/>Yakunlash
+                                </button>
+                                <button class="o_mt_btn o_mt_btn_ghost_dark" t-on-click="() => this.openWaste(wo)">
+                                    <i class="fa fa-recycle"/>
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </section>
+            </div>
+
+            <!-- ============ To'xtash sababi ============ -->
+            <div t-if="this.state.dialog === 'down'" class="o_mt_modal_backdrop" t-on-click.self="() => { this.state.dialog = null; }">
+                <div class="o_mt_modal">
+                    <div class="o_mt_modal_title">To'xtab turish sababi</div>
+                    <div class="o_mt_reasons">
+                        <t t-foreach="this.state.data.reasons" t-as="r" t-key="r.id">
+                            <button t-att-class="'o_mt_reason o_mt_cat_' + r.category" t-on-click="() => this.doAction('down', { reason_id: r.id })">
+                                <t t-esc="r.name"/>
+                            </button>
+                        </t>
+                    </div>
+                    <button class="o_mt_btn o_mt_btn_ghost_dark mt-3" t-on-click="() => { this.state.dialog = null; }">Bekor qilish</button>
+                </div>
+            </div>
+
+            <!-- ============ Chiqindi / brak ============ -->
+            <div t-if="this.state.dialog === 'waste'" class="o_mt_modal_backdrop" t-on-click.self="() => { this.state.dialog = null; }">
+                <div class="o_mt_modal">
+                    <div class="o_mt_modal_title">Chiqindi / brak qayd etish</div>
+                    <div class="o_mt_toggle">
+                        <button t-att-class="this.state.waste.entry_type === 'waste' ? 'active' : ''" t-on-click="() => { this.state.waste.entry_type = 'waste'; }">Texnologik chiqindi</button>
+                        <button t-att-class="this.state.waste.entry_type === 'defect' ? 'active' : ''" t-on-click="() => { this.state.waste.entry_type = 'defect'; }">Brak</button>
+                    </div>
+                    <label class="o_mt_label">Ish (bosqich)</label>
+                    <select class="o_mt_input" t-on-change="(ev) => this.setWaste('workorder_id', ev)">
+                        <option value="">— tanlanmagan —</option>
+                        <t t-foreach="this.state.data.workorders" t-as="wo" t-key="wo.id">
+                            <option t-att-value="wo.id" t-att-selected="this.state.waste.workorder_id == wo.id"><t t-esc="wo.production"/> · <t t-esc="wo.name"/></option>
+                        </t>
+                    </select>
+                    <div class="o_mt_row">
+                        <div>
+                            <label class="o_mt_label">Og'irlik, kg</label>
+                            <input class="o_mt_input" type="number" inputmode="decimal" step="0.1" t-att-value="this.state.waste.qty_kg" t-on-input="(ev) => this.setWaste('qty_kg', ev)"/>
+                        </div>
+                        <div t-if="this.state.waste.entry_type === 'defect'">
+                            <label class="o_mt_label">Brak, dona</label>
+                            <input class="o_mt_input" type="number" inputmode="numeric" step="1" t-att-value="this.state.waste.defect_qty" t-on-input="(ev) => this.setWaste('defect_qty', ev)"/>
+                        </div>
+                    </div>
+                    <label class="o_mt_label">Sabab</label>
+                    <div class="o_mt_reasons o_mt_reasons_small">
+                        <t t-foreach="this.state.data.scrap_reasons" t-as="r" t-key="r.id">
+                            <button t-att-class="'o_mt_reason' + (this.state.waste.reason_id == r.id ? ' active' : '')" t-on-click="() => { this.state.waste.reason_id = r.id; }">
+                                <t t-esc="r.name"/>
+                            </button>
+                        </t>
+                    </div>
+                    <div class="o_mt_modal_btns">
+                        <button class="o_mt_btn o_mt_btn_ghost_dark" t-on-click="() => { this.state.dialog = null; }">Bekor qilish</button>
+                        <button class="o_mt_btn o_mt_btn_start" t-att-disabled="this.state.busy" t-on-click="() => this.submitWaste()">
+                            <i class="fa fa-check"/>Saqlash
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

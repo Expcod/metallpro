@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="metall_cut_order_form" model="ir.ui.view">
+        <field name="name">metall.cut.order.form</field>
+        <field name="model">metall.cut.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_done" type="object" string="Tasdiqlash va omborga o'tkazish"
+                            class="btn-primary" invisible="state != 'draft'"
+                            confirm="Kirim materiali FIFO tannarxda hisobdan chiqariladi, natijalar omborga kirim qilinadi. Davom etamizmi?"/>
+                    <button name="%(metall_cutting.action_report_metall_cut)d" type="action" string="Bichish akti"
+                            icon="fa-print" invisible="state != 'done'"/>
+                    <button name="action_cancel" type="object" string="Bekor qilish" invisible="state != 'draft'"/>
+                    <button name="action_draft" type="object" string="Qoralamaga" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-exchange"
+                                invisible="move_count == 0">
+                            <field name="move_count" widget="statinfo" string="Harakatlar"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="sale_order_id" readonly="state != 'draft'"/>
+                            <field name="partner_id" invisible="not partner_id"/>
+                            <field name="workcenter_id" readonly="state != 'draft'"/>
+                            <field name="user_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="warehouse_id" readonly="state != 'draft'"/>
+                            <field name="location_src_id" readonly="state != 'draft'"/>
+                            <field name="location_dest_id" readonly="state != 'draft'"/>
+                            <field name="location_remnant_id" readonly="state != 'draft'"/>
+                            <field name="location_waste_id" readonly="state != 'draft'"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <div class="mb-2" invisible="input_kg == 0">
+                        <field name="balance_html" nolabel="1"/>
+                    </div>
+                    <notebook>
+                        <page name="input" string="1. Kirim materiali">
+                            <field name="input_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="tracking" column_invisible="1"/>
+                                    <field name="lot_id" readonly="not tracking" optional="show"
+                                           context="{'default_product_id': product_id}"/>
+                                    <field name="product_uom_qty"/>
+                                    <field name="allowed_uom_ids" column_invisible="1"/>
+                                    <field name="uom_id" options="{'no_create': True}"/>
+                                    <field name="qty_kg" sum="kg"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="unit_cost_kg" column_invisible="parent.state != 'done'"/>
+                                    <field name="value" sum="Jami" column_invisible="parent.state != 'done'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="output" string="2. Natija: buyumlar, qoldiq, chiqindi, brak">
+                            <field name="output_ids" readonly="state != 'draft'">
+                                <list editable="bottom" decoration-success="output_type == 'product'"
+                                      decoration-info="output_type == 'remnant'" decoration-warning="output_type == 'waste'"
+                                      decoration-danger="output_type == 'defect'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="output_type"/>
+                                    <field name="product_id" required="output_type != 'remnant'" placeholder="Avtomatik (qoldiq mahsuloti)"/>
+                                    <field name="name" optional="show"/>
+                                    <field name="length" invisible="output_type != 'remnant'"/>
+                                    <field name="width" invisible="output_type != 'remnant'"/>
+                                    <field name="product_uom_qty"/>
+                                    <field name="allowed_uom_ids" column_invisible="1"/>
+                                    <field name="uom_id" options="{'no_create': True}" required="output_type != 'remnant'"/>
+                                    <field name="qty_kg" sum="kg"/>
+                                    <field name="scrap_reason_ids" widget="many2many_tags"
+                                           invisible="output_type not in ('waste', 'defect')"/>
+                                    <field name="lot_id" column_invisible="parent.state != 'done'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="unit_cost" column_invisible="parent.state != 'done'"/>
+                                    <field name="value" sum="Jami" column_invisible="parent.state != 'done'"/>
+                                    <field name="auto_created" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <div class="text-muted small">
+                                Kirim va natija og'irligi farqi tasdiqlashda avtomatik «Texnologik chiqindi» sifatida yoziladi.
+                                Qoldiq bo'lagi uchun uzunlik × kenglik kiritilsa, og'irlik nazariy hisoblanadi va bo'lak
+                                o'lchamlari bilan alohida partiya (QLD-…) bo'lib saqlanadi.
+                            </div>
+                        </page>
+                        <page name="summary" string="3. Balans va tannarx">
+                            <group>
+                                <group string="Og'irlik balansi, kg">
+                                    <field name="input_kg"/>
+                                    <field name="product_kg"/>
+                                    <field name="remnant_kg"/>
+                                    <field name="waste_kg"/>
+                                    <field name="defect_kg"/>
+                                    <field name="balance_kg" decoration-danger="balance_kg &lt; 0" decoration-warning="balance_kg &gt; 0"/>
+                                    <field name="yield_pct"/>
+                                    <field name="waste_pct"/>
+                                </group>
+                                <group string="Tannarx taqsimoti">
+                                    <field name="input_value"/>
+                                    <field name="product_value"/>
+                                    <field name="remnant_value"/>
+                                    <field name="waste_value"/>
+                                    <field name="defect_value"/>
+                                    <div colspan="2" class="text-muted small">
+                                        Qoldiq — material o'rtacha 1 kg tannarxida, chiqindi — metallolom tannarxida,
+                                        qolgan summa buyumlar va brak o'rtasida og'irlik bo'yicha taqsimlanadi.
+                                    </div>
+                                </group>
+                            </group>
+                        </page>
+                        <page name="files" string="Bichish fayli va izoh">
+                            <group>
+                                <field name="program_name"/>
+                                <field name="cut_file" filename="cut_file_name"/>
+                                <field name="cut_file_name" invisible="1"/>
+                            </group>
+                            <field name="note" placeholder="Izoh..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="metall_cut_order_list" model="ir.ui.view">
+        <field name="name">metall.cut.order.list</field>
+        <field name="model">metall.cut.order</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancel'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="sale_order_id" optional="show"/>
+                <field name="partner_id" optional="show"/>
+                <field name="workcenter_id" optional="show"/>
+                <field name="input_kg" sum="kg"/>
+                <field name="product_kg" sum="kg"/>
+                <field name="remnant_kg" sum="kg"/>
+                <field name="waste_kg" sum="kg"/>
+                <field name="defect_kg" sum="kg" optional="show"/>
+                <field name="yield_pct" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="input_value" sum="Jami" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="metall_cut_order_pivot" model="ir.ui.view">
+        <field name="name">metall.cut.order.pivot</field>
+        <field name="model">metall.cut.order</field>
+        <field name="arch" type="xml">
+            <pivot string="Bichish tahlili">
+                <field name="workcenter_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="input_kg" type="measure"/>
+                <field name="product_kg" type="measure"/>
+                <field name="waste_kg" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="metall_cut_order_search" model="ir.ui.view">
+        <field name="name">metall.cut.order.search</field>
+        <field name="model">metall.cut.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="sale_order_id"/>
+                <field name="partner_id"/>
+                <field name="workcenter_id"/>
+                <filter string="Qoralama" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Bajarilgan" name="done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter string="Sana" name="date" date="date"/>
+                <group>
+                    <filter string="Stanok" name="group_workcenter" context="{'group_by': 'workcenter_id'}"/>
+                    <filter string="Mijoz" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Oy" name="group_month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_metall_cut_order" model="ir.actions.act_window">
+        <field name="name">Bichish hujjatlari</field>
+        <field name="res_model">metall.cut.order</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Birinchi bichish hujjatini yarating</p>
+            <p>List yoki prokatni bichish: kirim materiali → tayyor buyumlar, o'lchamli qoldiq, chiqindi va brak.</p>
+        </field>
+    </record>
+
+    <!-- Chiqindi va brak tahlili (natija qatorlari) -->
+    <record id="metall_cut_output_analysis_list" model="ir.ui.view">
+        <field name="name">metall.cut.output.analysis.list</field>
+        <field name="model">metall.cut.output</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="date"/>
+                <field name="cut_order_id"/>
+                <field name="output_type"/>
+                <field name="product_id"/>
+                <field name="qty_kg" sum="kg"/>
+                <field name="scrap_reason_ids" widget="many2many_tags"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="value" sum="Jami"/>
+            </list>
+        </field>
+    </record>
+    <record id="metall_cut_output_pivot" model="ir.ui.view">
+        <field name="name">metall.cut.output.pivot</field>
+        <field name="model">metall.cut.output</field>
+        <field name="arch" type="xml">
+            <pivot string="Chiqindi va brak">
+                <field name="output_type" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="qty_kg" type="measure"/>
+                <field name="value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_metall_cut_waste" model="ir.actions.act_window">
+        <field name="name">Bichish: chiqindi va brak</field>
+        <field name="res_model">metall.cut.output</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="domain">[('state', '=', 'done')]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'pivot', 'view_id': ref('metall_cut_output_pivot')}), (0, 0, {'view_mode': 'list', 'view_id': ref('metall_cut_output_analysis_list')})]"/>
+    </record>
+</odoo>
