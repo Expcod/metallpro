@@ -185,7 +185,7 @@
         z-index: 10;
     }
     .o_mt_modal {
-        width: min(680px, 94vw);
+        width: #{"min(680px, 94vw)"};
         background: var(--mt-panel);
         border: 1px solid var(--mt-line);
         border-radius: 20px;
