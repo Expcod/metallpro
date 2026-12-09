@@ -28,7 +28,7 @@
                             <field name="piece_area_m2" invisible="metall_shape != 'sheet'"/>
                             <field name="kg_per_piece"/>
                             <div colspan="2">
-                                <button name="action_metall_compute_theoretical" type="object" icon="fa-calculator"
+                                <button name="action_metall_compute_theoretical" type="object" icon="calculate"
                                         class="btn-secondary" string="O'lchamlardan nazariy hisoblash"
                                         invisible="metall_type in ('shveller', 'balka', 'tayyor', 'lom')"/>
                             </div>
@@ -47,7 +47,7 @@
                             <field name="metall_qty_pcs"/>
                             <field name="metall_qty_m2" invisible="metall_shape != 'sheet'"/>
                             <div colspan="2">
-                                <button name="action_metall_open_stock_report" type="object" icon="fa-cubes"
+                                <button name="action_metall_open_stock_report" type="object" icon="inventory_2"
                                         class="btn-link p-0" string="Joylashuvlar bo'yicha qoldiq"/>
                             </div>
                         </group>

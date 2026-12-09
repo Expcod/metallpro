@@ -4,10 +4,10 @@ import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 const STATE_META = {
-    work: { label: "Buyurtma bo'yicha ish", icon: "fa-play-circle", cls: "o_mt_work" },
-    idle: { label: "Salt yurish", icon: "fa-pause-circle", cls: "o_mt_idle" },
-    down: { label: "To'xtab turish", icon: "fa-stop-circle", cls: "o_mt_down" },
-    off: { label: "O'chiq", icon: "fa-power-off", cls: "o_mt_off" },
+    work: { label: "Buyurtma bo'yicha ish", icon: "play_circle", cls: "o_mt_work" },
+    idle: { label: "Salt yurish", icon: "pause_circle", cls: "o_mt_idle" },
+    down: { label: "To'xtab turish", icon: "block", cls: "o_mt_down" },
+    off: { label: "O'chiq", icon: "power", cls: "o_mt_off" },
 };
 
 function parseUtc(str) {

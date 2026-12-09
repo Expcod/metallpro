@@ -10,14 +10,14 @@
                             class="btn-primary" invisible="state != 'draft'"
                             confirm="Kirim materiali FIFO tannarxda hisobdan chiqariladi, natijalar omborga kirim qilinadi. Davom etamizmi?"/>
                     <button name="%(metall_cutting.action_report_metall_cut)d" type="action" string="Bichish akti"
-                            icon="fa-print" invisible="state != 'done'"/>
+                            icon="print" invisible="state != 'done'"/>
                     <button name="action_cancel" type="object" string="Bekor qilish" invisible="state != 'draft'"/>
                     <button name="action_draft" type="object" string="Qoralamaga" invisible="state != 'cancel'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-exchange"
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="swap_horiz"
                                 invisible="move_count == 0">
                             <field name="move_count" widget="statinfo" string="Harakatlar"/>
                         </button>

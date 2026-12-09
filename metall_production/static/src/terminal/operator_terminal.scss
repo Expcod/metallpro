@@ -59,7 +59,7 @@
         &:active { transform: scale(0.97); }
         &:hover { filter: brightness(1.08); }
         &[disabled] { opacity: 0.5; }
-        .fa { font-size: 20px; }
+        .oi { font-size: 20px; }
     }
     .o_mt_btn_ghost { background: transparent; border: 1px solid var(--mt-line); padding: 10px 16px; font-size: 15px; }
     .o_mt_btn_ghost_dark { background: var(--mt-panel-2); border: 1px solid var(--mt-line); }
@@ -96,7 +96,7 @@
         &.o_mt_down { border-left-color: var(--mt-down); .o_mt_tile_state { color: var(--mt-down); } }
         &.o_mt_off .o_mt_tile_state { color: var(--mt-muted); }
     }
-    .o_mt_tile_state { font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; .fa { margin-right: 6px; } }
+    .o_mt_tile_state { font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; .oi { margin-right: 6px; } }
     .o_mt_tile_name { font-size: 22px; font-weight: 700; }
     .o_mt_tile_type { color: var(--mt-muted); font-size: 14px; }
     .o_mt_tile_footer {
@@ -144,12 +144,12 @@
     .o_mt_today_legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 14px; color: var(--mt-muted); }
     .o_mt_dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 
-    .o_mt_actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; .o_mt_btn { padding: 20px 10px; flex-direction: column; gap: 6px; .fa { font-size: 26px; } } }
+    .o_mt_actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; .o_mt_btn { padding: 20px 10px; flex-direction: column; gap: 6px; .oi { font-size: 26px; } } }
 
     .o_mt_right { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .o_mt_queue_title { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
     .o_mt_badge { background: var(--mt-panel-2); border-radius: 20px; padding: 2px 12px; font-size: 14px; color: var(--mt-muted); }
-    .o_mt_empty { text-align: center; color: var(--mt-muted); padding: 60px 0; .fa { font-size: 48px; margin-bottom: 10px; } }
+    .o_mt_empty { text-align: center; color: var(--mt-muted); padding: 60px 0; .oi { font-size: 48px; margin-bottom: 10px; } }
     .o_mt_wo {
         display: flex;
         align-items: center;

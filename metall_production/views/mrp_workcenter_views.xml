@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="mrp.mrp_workcenter_view"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button name="action_metall_open_events" type="object" class="oe_stat_button" icon="fa-heartbeat">
+                <button name="action_metall_open_events" type="object" class="oe_stat_button" icon="timer">
                     <div class="o_stat_info">
                         <span class="o_stat_value"><field name="metall_utilization" widget="float" digits="[16,1]" nolabel="1"/>%</span>
                         <span class="o_stat_text">Bandlik (30 kun)</span>
@@ -25,7 +25,7 @@
                                    invisible="metall_machine_type not in ('bodor', 'sensor')"/>
                             <div colspan="2" invisible="metall_machine_type not in ('bodor', 'sensor')">
                                 <button name="action_metall_generate_token" type="object" string="Yangi API token"
-                                        class="btn-secondary" icon="fa-key"/>
+                                        class="btn-secondary" icon="key"/>
                                 <span class="text-muted small ms-2">Shlyuz: POST /metall/api/v1/machine/events, sarlavha X-Metall-Token</span>
                             </div>
                         </group>
@@ -35,7 +35,7 @@
                             <label for="metall_cost_fuel"/>
                             <div class="o_row">
                                 <field name="metall_cost_fuel"/>
-                                <button name="action_metall_update_fuel_rate" type="object" icon="fa-refresh"
+                                <button name="action_metall_update_fuel_rate" type="object" icon="refresh"
                                         class="btn-link" title="Yoqilg'i jurnalidan yangilash"/>
                             </div>
                             <field name="metall_cost_labour"/>

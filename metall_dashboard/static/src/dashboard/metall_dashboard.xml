@@ -11,7 +11,7 @@
         <div class="o_action o_metall_dashboard">
             <div class="o_md_header">
                 <div>
-                    <h1><i class="fa fa-industry me-2"/>Rahbariyat paneli</h1>
+                    <h1><i class="oi me-2" data-icon="factory"/>Rahbariyat paneli</h1>
                     <div class="o_md_sub" t-if="this.d">
                         <t t-esc="this.d.period.from"/> — <t t-esc="this.d.period.to"/> · summalar QQSsiz, <t t-esc="this.d.currency"/>
                     </div>
@@ -22,7 +22,7 @@
                                 t-on-click="() => this.setPeriod(p.key)" t-esc="p.label"/>
                     </t>
                     <button class="btn btn-light" title="Yangilash" t-on-click="() => this.load()">
-                        <i class="fa fa-refresh" t-att-class="this.state.loading ? 'fa-spin' : ''"/>
+                        <i class="oi" data-icon="refresh" t-att-class="this.state.loading ? 'oi-spin' : ''"/>
                     </button>
                 </div>
             </div>
@@ -31,37 +31,37 @@
                 <!-- KPI -->
                 <div class="o_md_kpis">
                     <div class="o_md_kpi o_md_click" t-on-click="() => this.openSales()">
-                        <div class="o_md_kpi_icon bg-primary-subtle text-primary"><i class="fa fa-line-chart"/></div>
+                        <div class="o_md_kpi_icon bg-primary-subtle text-primary"><i class="oi" data-icon="show_chart"/></div>
                         <div class="o_md_kpi_label">Savdo tushumi</div>
                         <div class="o_md_kpi_value"><t t-esc="this.money(this.d.kpi.revenue)"/></div>
                         <div class="o_md_kpi_note"><t t-esc="this.d.kpi.orders"/> buyurtma · <t t-esc="this.d.kpi.pos_count"/> chek</div>
                     </div>
                     <div class="o_md_kpi o_md_click" t-on-click="() => this.openSales()">
-                        <div class="o_md_kpi_icon bg-success-subtle text-success"><i class="fa fa-percent"/></div>
+                        <div class="o_md_kpi_icon bg-success-subtle text-success"><i class="oi" data-icon="attach_money"/></div>
                         <div class="o_md_kpi_label">Yalpi foyda</div>
                         <div class="o_md_kpi_value"><t t-esc="this.money(this.d.kpi.margin)"/></div>
                         <div class="o_md_kpi_note">marja <b t-esc="this.fmt1(this.d.kpi.margin_pct)"/>%</div>
                     </div>
                     <div class="o_md_kpi o_md_click" t-on-click="() => this.openXml('metall_base.action_metall_stock_report')">
-                        <div class="o_md_kpi_icon bg-info-subtle text-info"><i class="fa fa-cubes"/></div>
+                        <div class="o_md_kpi_icon bg-info-subtle text-info"><i class="oi" data-icon="inventory_2"/></div>
                         <div class="o_md_kpi_label">Ombordagi metall</div>
                         <div class="o_md_kpi_value"><t t-esc="this.fmt1(this.d.kpi.stock_t)"/> t</div>
                         <div class="o_md_kpi_note"><t t-esc="this.money(this.d.kpi.stock_value)"/> · mijozniki <t t-esc="this.fmt1(this.d.kpi.customer_t)"/> t</div>
                     </div>
                     <div class="o_md_kpi o_md_click" t-on-click="() => this.openReceivables()">
-                        <div class="o_md_kpi_icon bg-warning-subtle text-warning"><i class="fa fa-handshake-o"/></div>
+                        <div class="o_md_kpi_icon bg-warning-subtle text-warning"><i class="oi" data-icon="handshake"/></div>
                         <div class="o_md_kpi_label">Debitorlik</div>
                         <div class="o_md_kpi_value"><t t-esc="this.money(this.d.kpi.receivable)"/></div>
                         <div class="o_md_kpi_note" t-att-class="this.d.kpi.overdue > 0 ? 'text-danger' : ''">muddati o'tgan <t t-esc="this.money(this.d.kpi.overdue)"/></div>
                     </div>
                     <div class="o_md_kpi o_md_click" t-on-click="() => this.openXml('metall_production.action_metall_machine_utilization')">
-                        <div class="o_md_kpi_icon bg-secondary-subtle text-secondary"><i class="fa fa-cogs"/></div>
+                        <div class="o_md_kpi_icon bg-secondary-subtle text-secondary"><i class="oi" data-icon="speed"/></div>
                         <div class="o_md_kpi_label">Stanoklar bandligi</div>
                         <div class="o_md_kpi_value" t-att-class="this.utilClass(this.d.kpi.utilization)"><t t-esc="this.fmt1(this.d.kpi.utilization)"/>%</div>
                         <div class="o_md_kpi_note">ish / (ish + salt + to'xtash)</div>
                     </div>
                     <div class="o_md_kpi o_md_click" t-on-click="() => this.openXml('metall_logistics.action_metall_expense')">
-                        <div class="o_md_kpi_icon bg-danger-subtle text-danger"><i class="fa fa-money"/></div>
+                        <div class="o_md_kpi_icon bg-danger-subtle text-danger"><i class="oi" data-icon="payments"/></div>
                         <div class="o_md_kpi_label">Xarajatlar</div>
                         <div class="o_md_kpi_value"><t t-esc="this.money(this.d.kpi.expenses)"/></div>
                         <div class="o_md_kpi_note">yo'nalishlar bo'yicha taqsimlangan</div>
@@ -127,12 +127,12 @@
                         <div class="o_md_pipe">
                             <div class="o_md_click" t-on-click="() => this.openXml('metall_production.action_metall_production_orders')">
                                 <b t-esc="this.d.pipeline.calc"/><span>kalkulyatsiyada</span></div>
-                            <i class="fa fa-angle-right"/>
+                            <i class="oi" data-icon="chevron_right"/>
                             <div class="o_md_click" t-on-click="() => this.openXml('metall_production.action_metall_production_orders')">
                                 <b t-esc="this.d.pipeline.agreed"/><span>kelishilgan</span></div>
-                            <i class="fa fa-angle-right"/>
+                            <i class="oi" data-icon="chevron_right"/>
                             <div><b t-esc="this.d.pipeline.mo_progress"/><span>ishlab chiqarishda</span></div>
-                            <i class="fa fa-angle-right"/>
+                            <i class="oi" data-icon="chevron_right"/>
                             <div><b t-esc="this.d.pipeline.mo_done"/><span>tayyor (davrda)</span></div>
                         </div>
                         <div class="o_md_card_title mt-3">Reja / fakt (yopilgan buyurtmalar: <t t-esc="this.d.plan_fact.count"/>)</div>
@@ -237,7 +237,7 @@
                     </div>
                 </div>
             </div>
-            <div t-else="" class="o_md_loading"><i class="fa fa-circle-o-notch fa-spin fa-2x"/></div>
+            <div t-else="" class="o_md_loading"><i class="oi oi-spin oi-2x" data-icon="progress_activity"/></div>
         </div>
     </t>
 </templates>

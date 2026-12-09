@@ -1,3 +1,9 @@
+// Odoo `.o_web_client > .o_action_manager > .o_action` overflow:hidden qo'yadi —
+// shu sababli panelning o'z scroll'i uchun kuchliroq selektor kerak.
+.o_web_client > .o_action_manager > .o_action.o_metall_dashboard {
+    overflow-y: auto;
+}
+
 .o_metall_dashboard {
     height: 100%;
     overflow-y: auto;
